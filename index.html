@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Ummah Spa & Massage - Luxury Wellness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --text: #1c2522;
+    --muted: #6e7572;
+    --emerald: #1b3b36;
+    --emerald-light: #27524b;
+    --gold: #c5a059;
+    --gold-soft: #f5efe2;
+    --gold-border: #e5d7bd;
+    --ready: #1f6e43;
+    --ready-bg: #e6f4ec;
+    --occupied: #9e2a2b;
+    --occupied-bg: #fbeaea;
+    --booked: #b4690e;
+    --booked-bg: #fef4e4;
+    --cleaning: #4a5568;
+    --cleaning-bg: #edf2f7;
+  }
+  * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.2px; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+
+  /* LOGIN LUXURY */
+  #loginView {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: radial-gradient(circle at top, #fdfbf7 0%, #efe7d6 100%);
+  }
+  .login-card {
+    background: var(--surface); width: 100%; max-width: 400px; padding: 36px 28px;
+    border-radius: 24px; box-shadow: 0 18px 40px rgba(27, 59, 54, 0.08);
+    border: 1px solid var(--gold-border); text-align: center;
+  }
+  .login-crest {
+    width: 74px; height: 74px; border-radius: 50%; background: var(--gold-soft);
+    color: var(--gold); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin-bottom: 14px; border: 1.5px solid var(--gold);
+  }
+
+  /* OWNER BRANCH SELECTOR */
+  #branchSelectView {
+    min-height: 100vh; background: var(--bg); padding: 30px 18px; display: none;
+  }
+  .branch-container { max-width: 520px; margin: 0 auto; }
+  .branch-card-owner {
+    background: var(--surface); border-radius: 20px; padding: 24px; margin-bottom: 18px;
+    border: 1px solid var(--gold-border); border-top: 4px solid var(--gold);
+    box-shadow: 0 8px 24px rgba(27, 59, 54, 0.05); cursor: pointer; transition: 0.25s;
+  }
+  .branch-card-owner:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(27, 59, 54, 0.09); }
+  .branch-badge {
+    display: inline-block; background: var(--gold-soft); color: #8b6b2b; font-weight: 700;
+    font-size: 0.7rem; padding: 5px 12px; border-radius: 20px; letter-spacing: 1px;
+    margin-bottom: 10px; border: 1px solid var(--gold-border);
+  }
+  .branch-card-owner h2 { margin: 0 0 8px; font-size: 1.65rem; color: var(--emerald); }
+  .branch-card-owner p { margin: 0 0 16px; color: var(--muted); font-size: 0.86rem; line-height: 1.5; }
+  .branch-card-footer {
+    border-top: 1px solid #f2ece1; padding-top: 12px; display: flex;
+    justify-content: space-between; align-items: center; font-weight: 600;
+    font-size: 0.88rem; color: var(--emerald);
+  }
+  .add-branch-card {
+    background: #fdfbf7; border: 1.5px dashed var(--gold); border-radius: 20px;
+    padding: 28px; text-align: center; cursor: pointer; color: #8b6b2b;
+  }
+  .plus-circle {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--gold-soft);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 6px; border: 1px solid var(--gold);
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--emerald); color: #fdfbf7; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 40; box-shadow: 0 4px 14px rgba(27,59,54,0.12);
+  }
+  .topbar h1 { margin: 0; font-size: 1.35rem; font-weight: 700; color: #f7eedc; }
+  .topbar small { color: #cbd5d1; font-size: 0.76rem; }
+  .btn-top {
+    background: rgba(255,255,255,0.12); color: #fdfbf7; border: 1px solid rgba(255,255,255,0.22);
+    padding: 6px 11px; border-radius: 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  }
+
+  /* DASHBOARD */
+  .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .kpi-hero {
+    background: linear-gradient(145deg, #ffffff 0%, #fcf9f2 100%);
+    border-radius: 20px; padding: 20px; border: 1px solid var(--gold-border);
+    box-shadow: 0 6px 20px rgba(27,59,54,0.04); margin-bottom: 22px;
+  }
+  .kpi-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kpi-item { margin-bottom: 12px; }
+  .kpi-item small { display: block; color: var(--muted); font-size: 0.76rem; margin-bottom: 2px; }
+  .kpi-item strong { font-size: 1.15rem; color: var(--emerald); }
+  .btn-gold-full {
+    width: 100%; background: linear-gradient(135deg, #c5a059 0%, #a8833c 100%);
+    color: white; border: none; padding: 12px; border-radius: 12px;
+    font-weight: 600; cursor: pointer; margin-top: 6px; letter-spacing: 0.3px;
+  }
+
+  /* MENU GRID IKON */
+  .menu-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; margin-bottom: 22px; }
+  @media (max-width: 768px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
+  .menu-tile {
+    background: var(--surface); border-radius: 16px; padding: 14px 6px; text-align: center;
+    border: 1px solid #ede5d5; box-shadow: 0 3px 10px rgba(27,59,54,0.03);
+    cursor: pointer; transition: 0.15s;
+  }
+  .menu-tile:active { transform: scale(0.96); }
+  .menu-icon {
+    width: 42px; height: 42px; border-radius: 14px; background: var(--gold-soft);
+    color: #8b6b2b; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 6px; border: 1px solid #eadec9;
+  }
+  .menu-tile span { display: block; font-size: 0.74rem; font-weight: 600; color: var(--text); }
+
+  /* SIMRS ROOM CARDS */
+  .room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+  .room-card {
+    background: var(--surface); border-radius: 18px; overflow: hidden;
+    border: 1.5px solid var(--gold-border); box-shadow: 0 4px 14px rgba(27,59,54,0.04);
+  }
+  .room-card.READY { border-color: #86efac; }
+  .room-card.OCCUPIED { border-color: #fca5a5; }
+  .room-card.BOOKED { border-color: #fcd34d; }
+  .room-card.CLEANING { border-color: #cbd5e1; }
+  .room-head { padding: 11px 15px; font-weight: 700; display: flex; justify-content: space-between; font-size: 0.85rem; }
+  .READY .room-head { background: var(--ready-bg); color: var(--ready); }
+  .OCCUPIED .room-head { background: var(--occupied-bg); color: var(--occupied); }
+  .BOOKED .room-head { background: var(--booked-bg); color: var(--booked); }
+  .CLEANING .room-head { background: var(--cleaning-bg); color: var(--cleaning); }
+  .room-body { padding: 15px; font-size: 0.87rem; }
+  .room-body p { margin: 4px 0; }
+  .room-foot { padding: 10px 15px; background: #fcfaf6; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #efe8da; }
+
+  /* PANELS, INPUTS & TABLES */
+  .panel {
+    background: var(--surface); border-radius: 18px; padding: 18px; margin-bottom: 16px;
+    border: 1px solid #ede5d5; box-shadow: 0 4px 14px rgba(27,59,54,0.03);
+  }
+  .panel h3 { margin: 0 0 12px; font-size: 1.35rem; color: var(--emerald); }
+  input, select, textarea {
+    width: 100%; padding: 10px 13px; border: 1px solid #dcd2be; border-radius: 12px;
+    font-size: 0.88rem; margin-bottom: 10px; background: #fffefb;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--gold); }
+  .btn {
+    padding: 9px 14px; border-radius: 11px; border: none; font-weight: 600;
+    cursor: pointer; font-size: 0.84rem;
+  }
+  .btn-primary { background: var(--emerald); color: #fdfbf7; }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-danger { background: var(--occupied); color: white; }
+  .btn-warning { background: var(--booked); color: white; }
+  .btn-outline { background: white; border: 1px solid #dcd2be; color: var(--text); }
+  .btn-wa { background: #1f6e43; color: white; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { padding: 10px 6px; border-bottom: 1px solid #f0e9dc; text-align: left; }
+  th { background: #faf6ee; color: #7a6a4f; font-weight: 600; }
+
+  /* QUICK SEARCH PICKER */
+  .treat-picker-box {
+    max-height: 210px; overflow-y: auto; border: 1px solid #dcd2be;
+    border-radius: 12px; padding: 6px; margin-bottom: 10px; background: #faf7f2;
+  }
+  .treat-option {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 11px; background: white; border-radius: 9px; margin-bottom: 6px;
+    border: 1px solid #ede5d5; cursor: pointer; font-size: 0.84rem;
+  }
+  .treat-option:hover { border-color: var(--gold); background: var(--gold-soft); }
+  .selected-chip {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--gold-soft);
+    color: #7c5d23; padding: 5px 11px; border-radius: 20px; font-size: 0.78rem;
+    margin: 2px; font-weight: 600; border: 1px solid var(--gold-border);
+  }
+  .transport-chips {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .transport-chip {
+    background: white; border: 1px solid var(--gold-border); color: var(--emerald);
+    padding: 5px 10px; border-radius: 16px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  }
+  .transport-chip:hover { background: var(--gold-soft); }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface);
+    border-top: 1px solid var(--gold-border); display: flex; justify-content: space-around;
+    align-items: center; height: 68px; z-index: 50; box-shadow: 0 -4px 16px rgba(27,59,54,0.05);
+  }
+  .nav-item {
+    border: none; background: none; color: var(--muted); font-size: 0.72rem;
+    font-weight: 600; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; cursor: pointer;
+  }
+  .nav-item.active { color: var(--emerald); }
+  .nav-plus {
+    width: 54px; height: 54px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--emerald) 0%, #2b5952 100%);
+    color: #f7eedc; font-size: 1.6rem; border: 2px solid var(--gold);
+    margin-top: -24px; box-shadow: 0 6px 16px rgba(27,59,54,0.25); cursor: pointer;
+  }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(20, 32, 29, 0.6);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 100;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    background: var(--surface); width: 100%; max-width: 480px; max-height: 90vh;
+    overflow-y: auto; border-radius: 20px; padding: 22px; border: 1px solid var(--gold-border);
+  }
+
+  /* PRINT THERMAL 58MM */
+  @media print {
+    body * { visibility: hidden; }
+    #thermalReceiptArea, #thermalReceiptArea * { visibility: visible; }
+    #thermalReceiptArea {
+      position: fixed; left: 0; top: 0; width: 58mm; font-family: monospace;
+      font-size: 11px; color: black; padding: 2mm;
+    }
+  }
+  #loader {
+    position: fixed; inset: 0; background: rgba(250, 247, 242, 0.9);
+    display: none; align-items: center; justify-content: center;
+    font-weight: 700; color: var(--emerald); z-index: 999;
+  }
+  .badge-paid {
+    display: inline-block; background: var(--ready-bg); color: var(--ready);
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+  }
+  .badge-unpaid {
+    display: inline-block; background: var(--booked-bg); color: var(--booked);
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+  }
+
+  /* LUXURY E-NOTA STYLING */
+  .enota-luxury-card {
+    background: linear-gradient(180deg, #fffdf9 0%, #faf5eb 100%);
+    border: 1.5px solid #d8c398;
+    border-radius: 18px;
+    padding: 22px 18px;
+    color: #1c2522;
+    position: relative;
+    box-shadow: 0 10px 28px rgba(27, 59, 54, 0.08);
+    max-width: 360px;
+    margin: 0 auto 14px;
+    overflow: hidden;
+  }
+  .enota-luxury-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #1b3b36 0%, #c5a059 50%, #1b3b36 100%);
+  }
+  .enota-header {
+    text-align: center;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #d8c398;
+    margin-bottom: 12px;
+  }
+  .enota-emblem {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #1b3b36;
+    color: #e6c888;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+    border: 1.5px solid #c5a059;
+  }
+  .enota-brand {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #1b3b36;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .enota-addr {
+    font-size: 0.7rem;
+    color: #6e7572;
+    margin: 4px 0 0;
+    line-height: 1.35;
+  }
+  .enota-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    font-size: 0.76rem;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #d8c398;
+    margin-bottom: 10px;
+  }
+  .enota-meta span.lbl { color: #7a6a4f; display: block; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.4px; }
+  .enota-meta strong { color: #1c2522; font-weight: 600; }
+  .enota-items {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #d8c398;
+  }
+  .enota-item-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #8b6b2b;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .enota-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 4px;
+    color: #1c2522;
+    font-weight: 500;
+  }
+  .enota-totals {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+  .enota-tot-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    color: #4a5552;
+  }
+  .enota-grand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1b3b36;
+    color: #fdfbf7;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .enota-grand-row span:last-child {
+    color: #f3d692;
+    font-size: 1.02rem;
+  }
+  .enota-status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-top: 8px;
+  }
+  .enota-status-paid { background: #e6f4ec; color: #1f6e43; border: 1px solid #a7dfc0; }
+  .enota-status-unpaid { background: #fef4e4; color: #b4690e; border: 1px solid #f7d59c; }
+  .enota-footer {
+    text-align: center;
+    font-size: 0.72rem;
+    color: #6e7572;
+    padding-top: 8px;
+    border-top: 1px solid #efe4cf;
+  }
+  .enota-footer strong { color: #1b3b36; display: block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 0.92rem; }
+  .bt-status-pill {
+    font-size: 0.74rem;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #f4f8f6;
+    color: #1b3b36;
+    border: 1px solid #cce3d8;
+    margin-bottom: 10px;
+    text-align: center;
+    font-weight: 600;
+  }
+</style>
+
+</head>
+<body>
+<div id="loader">Menyiapkan layanan...</div>
+
+<!-- 1. HALAMAN LOGIN -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="login-crest">✦</div>
+    <h2 style="margin:0 0 4px; font-size:1.9rem; color:var(--emerald);">Ummah Spa & Massage</h2>
+    <p style="margin:0 0 22px; color:var(--muted); font-size:0.84rem;">Luxury Wellness & Holistic Care</p>
+    <input type="text" id="loginUser" placeholder="Username" />
+    <input type="password" id="loginPass" placeholder="Password" />
+    <button class="btn btn-primary" style="width:100%; padding: 13px; font-size:0.92rem;" onclick="doLogin()">Masuk ke Sistem</button>
+    <p id="loginErr" style="color:var(--occupied); font-size:0.82rem; margin-top:10px;"></p>
+    <div style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--gold-border);">
+      <button type="button" class="btn btn-outline" style="font-size:0.74rem; padding:5px 10px;" onclick="toggleApiConfig()">⚙ Atur Link Server Google Apps Script</button>
+      <div id="apiConfigBox" style="display:none; margin-top:8px; text-align:left;">
+        <small style="color:var(--muted); display:block; margin-bottom:4px;">Tempel URL Web App (<code>.../exec</code>) dari Google Apps Script:</small>
+        <input type="text" id="gasApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.78rem; margin-bottom:6px;" />
+        <button type="button" class="btn btn-gold" style="width:100%; font-size:0.78rem; padding:7px;" onclick="saveGasApiUrl()">Simpan Link Server</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. PILIH CABANG KHUSUS OWNER -->
+<div id="branchSelectView">
+  <div class="branch-container">
+    <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <div>
+        <h2 style="margin:0; font-size: 1.85rem; color:var(--emerald);">Pilih Cabang</h2>
+        <small style="color:var(--muted);">Owner Portal - Kelola Seluruh Cabang</small>
+      </div>
+      <button class="btn btn-outline" onclick="logout()">Keluar</button>
+    </div>
+    <div id="ownerBranchCards"></div>
+    <div class="add-branch-card" onclick="openModal('addBranchModal')">
+      <div class="plus-circle">+</div>
+      <div style="font-weight:700; font-size:0.95rem;">Tambah Cabang Baru</div>
+      <small>Otomatis dilengkapi SIMRS, Kasir, Jadwal & Laporan</small>
+    </div>
+  </div>
+</div>
+
+<!-- 3. APLIKASI UTAMA -->
+<div id="mainAppView" style="display:none;">
+  <div class="topbar">
+    <div>
+      <h1 id="headerBranchName">Ummah Spa & Massage</h1>
+      <small id="headerUserRole">Role</small>
+    </div>
+    <div style="display: flex; gap:6px;">
+      <button id="btnSwitchBranch" class="btn-top" style="display:none;" onclick="backToBranchSelector()">Cabang</button>
+      <button class="btn-top" onclick="refreshData()">↻</button>
+      <button class="btn-top" onclick="logout()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="app-page">
+      <div id="ownerAdminKpiArea" class="kpi-hero">
+        <div class="kpi-columns">
+          <div>
+            <div class="kpi-item"><small>Omset Hari Ini</small><strong id="kpiTodayOmzet">Rp 0</strong></div>
+            <div class="kpi-item"><small>Layanan Hari Ini</small><strong id="kpiTodayService">0</strong></div>
+          </div>
+          <div>
+            <div class="kpi-item"><small>Omset Bulan Ini</small><strong id="kpiMonthOmzet">Rp 0</strong></div>
+            <div class="kpi-item"><small>Layanan Bulan Ini</small><strong id="kpiMonthService">0</strong></div>
+          </div>
+        </div>
+        <button id="btnAllBranchSummary" class="btn-gold-full" style="display:none;" onclick="showAllBranchSummary()">Lihat Ringkasan Semua Cabang</button>
+      </div>
+
+      <h3 style="margin:0 0 10px; font-size:1.3rem; color:var(--emerald);">Menu Layanan & Operasional</h3>
+      <div class="menu-grid" id="dashboardMenuGrid"></div>
+
+      <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:1.3rem; color:var(--emerald);">Monitor Ruangan (SIMRS)</h3>
+        <button class="btn btn-outline" style="padding:6px 11px; font-size:0.78rem;" onclick="openPage('jadwal')">📅 Jadwal Slot Jam</button>
+      </div>
+      <div class="room-grid" id="roomGridContainer"></div>
+
+      <!-- HOMECARE AKTIF DI BERANDA -->
+      <div id="homecareActiveSection" style="margin-top:20px; display:none;">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:1.3rem; color:var(--emerald);">🏠 Layanan Homecare Aktif</h3>
+          <button class="btn btn-gold" style="padding:6px 11px; font-size:0.78rem;" onclick="openBookingModal('OCCUPIED', null, 'HOMECARE')">+ Input Homecare</button>
+        </div>
+        <div class="room-grid" id="homecareGridContainer"></div>
+      </div>
+    </div>
+
+    <!-- JADWAL SLOT JAM & LIBUR TERAPIS -->
+    <div id="page-jadwal" class="app-page" style="display:none;">
+      <div class="panel">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">📅 Jadwal Pasien Per Jam</h3>
+          <button id="btnAddBookingTop" class="btn btn-primary" onclick="openBookingModal('BOOKED', null)">+ Tambah Jadwal</button>
+        </div>
+        <input type="date" id="scheduleDateFilter" onchange="renderSchedulePage()" />
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Jam</th><th>Pasien</th><th>Ruang / Tipe</th><th>Treatment</th><th>Terapis</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Jadwal Libur Mingguan Terapis</h3>
+        <table>
+          <thead><tr><th>Nama Terapis</th><th>Komisi</th><th>Hari Libur Mingguan</th><th>Status</th></tr></thead>
+          <tbody id="therapistOffTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRANSAKSI -->
+    <div id="page-transaksi" class="app-page" style="display:none;">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">Riwayat Transaksi Lunas</h3>
+          <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="showAllTransactionsToggle()" id="btnTxShowAll">Tampilkan Semua Tanggal</button>
+        </div>
+        <input type="date" id="txDateFilter" onchange="renderTransactionsPage(false)" />
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Nota</th><th>Tgl & Jam</th><th>Tipe</th><th>Pasien</th><th>Treatment</th><th>Terapis</th><th>Total</th><th>Bayar</th><th>Aksi</th></tr></thead>
+            <tbody id="txHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- KOMISI TERAPIS -->
+    <div id="page-komisi" class="app-page" style="display:none;">
+      <div class="panel">
+        <h3>Rincian Komisi Terapis</h3>
+        <input type="month" id="commMonthFilter" onchange="renderCommissionPage()" />
+        <table>
+          <thead><tr><th>Nama Terapis</th><th>Rate Komisi</th><th>Pasien</th><th>Omzet</th><th>Total Komisi</th></tr></thead>
+          <tbody id="commSummaryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KEUANGAN: PENGELUARAN COA & LABA RUGI -->
+    <div id="page-keuangan" class="app-page" style="display:none;">
+      <div class="panel">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">Catat Pengeluaran (COA)</h3>
+          <button class="btn btn-gold" style="padding:6px 10px; font-size:0.78rem;" onclick="openModal('coaModal')">+ Kelola Akun COA</button>
+        </div>
+        <input type="date" id="expDate" />
+        <select id="expCoaSelect"></select>
+        <input type="text" id="expNote" placeholder="Keterangan biaya (mis: Beli minyak massage / Bayar listrik)" />
+        <input type="number" id="expAmount" placeholder="Nominal (Rp)" />
+        <select id="expMethod">
+          <option value="Cash">Cash</option>
+          <option value="Transfer Bank">Transfer Bank</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitExpense()">Simpan Pengeluaran</button>
+      </div>
+
+      <div class="panel" id="profitLossExportArea">
+        <div style="display: flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">Laporan Laba Rugi & COA</h3>
+          <div style="display: flex; gap:6px;">
+            <button class="btn btn-outline" onclick="exportExcelReport()">Excel</button>
+            <button class="btn btn-gold" onclick="exportPDFReport()">PDF</button>
+          </div>
+        </div>
+        <input type="month" id="plMonthFilter" onchange="renderFinancePage()" />
+        <div id="profitLossContent"></div>
+      </div>
+    </div>
+
+    <!-- PENGATURAN MASTER DATA -->
+    <div id="page-master" class="app-page" style="display:none;">
+      <div class="panel">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">Terapis, Rate Komisi & Libur</h3>
+          <button class="btn btn-primary" onclick="openTherapistEditor(null)">+ Tambah Terapis</button>
+        </div>
+        <table>
+          <thead><tr><th>Nama</th><th>Komisi</th><th>Libur</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="masterTherList"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">Daftar Menu Treatment (<span id="masterTreatBranch"></span>)</h3>
+          <button class="btn btn-primary" onclick="openTreatEditor(null)">+ Tambah Menu</button>
+        </div>
+        <input type="text" id="masterTreatSearch" placeholder="Quick search nama treatment..." oninput="renderMasterPage()" />
+        <div style="max-height:320px; overflow-y:auto;">
+          <table>
+            <thead><tr><th>Treatment</th><th>Durasi</th><th>Harga</th><th>Aksi</th></tr></thead>
+            <tbody id="masterTreatList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Database Pelanggan & Member</h3>
+        <table>
+          <thead><tr><th>Nama</th><th>WhatsApp</th><th>Status</th><th>Kunjungan</th><th>Free Treat / After</th></tr></thead>
+          <tbody id="masterCustList"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>Backup & Restore Database (JSON)</h3>
+        <div style="display: flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="downloadBackupJSON()">Download Backup JSON</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            ↑ Restore JSON <input type="file" accept=".json" style="display:none;" onchange="uploadRestoreJSON(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="openPage('dashboard', this)"><span>⌂</span>Beranda</button>
+    <button class="nav-item" onclick="openPage('transaksi', this)"><span>🧾</span>Transaksi</button>
+    <button id="navPlusBtn" class="nav-plus" onclick="openBookingModal('OCCUPIED', null)">+</button>
+    <button class="nav-item" onclick="openPage('keuangan', this)"><span>📊</span>Laporan</button>
+    <button id="navMasterBtn" class="nav-item" onclick="openPage('master', this)"><span>⚙</span>Pengaturan</button>
+  </div>
+</div>
+
+<!-- MODAL: BOOKING / MULAI TREATMENT -->
+<div class="modal-bg" id="bookingModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Input Treatment & Jadwal</h3>
+    <input type="hidden" id="bkMode" />
+    <input type="hidden" id="bkRoomId" />
+
+    <label style="font-size:0.8rem; font-weight:600;">Tipe Layanan</label>
+    <select id="bkServiceType" onchange="toggleHomecareField()">
+      <option value="OUTLET">Outlet (Pilih Ruangan)</option>
+      <option value="HOMECARE">Homecare (Kunjungan ke Rumah)</option>
+    </select>
+
+    <div id="bkRoomSelectWrap">
+      <label style="font-size:0.8rem; font-weight:600;">Pilih Ruangan</label>
+      <select id="bkRoomSelect"></select>
+    </div>
+
+    <!-- BIAYA TRANSPORT LANGSUNG DI FORM AWAL SAAT HOMECARE -->
+    <div id="bkHomecareTransportWrap" style="display:none; background:var(--gold-soft); padding:10px; border-radius:12px; margin-bottom:10px; border:1px solid var(--gold-border);">
+      <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:6px;">Biaya Transport Homecare (Rp)</label>
+      <div class="transport-chips">
+        <button type="button" class="transport-chip" onclick="setBkTransport(0)">Rp 0</button>
+        <button type="button" class="transport-chip" onclick="setBkTransport(10000)">Rp 10.000</button>
+        <button type="button" class="transport-chip" onclick="setBkTransport(15000)">Rp 15.000</button>
+        <button type="button" class="transport-chip" onclick="setBkTransport(20000)">Rp 20.000</button>
+        <button type="button" class="transport-chip" onclick="setBkTransport(25000)">Rp 25.000</button>
+        <button type="button" class="transport-chip" onclick="setBkTransport(30000)">Rp 30.000</button>
+      </div>
+      <input type="number" id="bkTransport" value="0" placeholder="Atau ketik nominal transport..." style="margin-bottom:4px;" />
+      <input type="text" id="bkHomeAddress" placeholder="Alamat kunjungan pasien (opsional)" style="margin-bottom:0;" />
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:0.8rem; font-weight:600;">Tanggal</label>
+        <input type="date" id="bkDate" onchange="populateAvailableTherapists()" />
+      </div>
+      <div>
+        <label style="font-size:0.8rem; font-weight:600;">Jam Mulai</label>
+        <input type="time" id="bkStartTime" />
+      </div>
+    </div>
+
+    <input type="text" id="bkCustName" placeholder="Nama Pelanggan / Pasien" />
+    <input type="text" id="bkCustPhone" placeholder="No. WhatsApp (contoh: 62812...)" />
+
+    <label style="font-size:0.8rem; font-weight:600;">Status Pelanggan</label>
+    <select id="bkMemberStatus" onchange="toggleMemberPerks()">
+      <option value="REGULER">Pelanggan Reguler</option>
+      <option value="MEMBER">Member Ummah Spa</option>
+    </select>
+
+    <div id="memberPerksBox" style="display:none; background:var(--gold-soft); padding:10px; border-radius: 12px; margin-bottom:10px; border:1px solid var(--gold-border);">
+      <label style="font-size:0.82rem; display:block; margin-bottom:4px;">
+        <input type="checkbox" id="perkFreeTreat" style="width:auto;" /> Klaim <strong>FREE Treatment Member</strong>
+      </label>
+      <label style="font-size:0.82rem; display:block;">
+        <input type="checkbox" id="perkFreeAfter" style="width:auto;" /> Klaim <strong>FREE After-Treatment</strong> (Wedang/Masker)
+      </label>
+    </div>
+
+    <label style="font-size:0.8rem; font-weight:600;">Pilih Treatment (Bisa Lebih dari 1)</label>
+    <input type="text" id="bkTreatSearch" placeholder="Quick search treatment..." oninput="renderBookingTreatPicker()" />
+    <div class="treat-picker-box" id="bkTreatPicker"></div>
+    <div id="bkSelectedTreats" style="margin-bottom: 10px;"></div>
+
+    <label style="font-size:0.8rem; font-weight:600;">Pilih Terapis</label>
+    <select id="bkTherapistSelect"></select>
+
+    <!-- PILIHAN PEMBAYARAN DI AWAL ATAU SETELAH SELESAI -->
+    <div id="bkPaymentTimingBox" style="background:#f4f8f6; padding:10px; border-radius:12px; margin-bottom:10px; border:1px solid #cce3d8;">
+      <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Waktu Pembayaran & Cetak Nota</label>
+      <select id="bkPayTiming" style="margin-bottom:0;">
+        <option value="NOW">Bayar Sekarang & Langsung Cetak Nota (Lunas di Depan)</option>
+        <option value="LATER">Bayar Nanti Setelah Treatment Selesai (Tetap Bisa Cetak Tagihan)</option>
+      </select>
+    </div>
+
+    <div style="display: flex; gap:8px; margin-top:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('bookingModal')">Batal</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="saveBookingOrCheckin()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PELUNASAN KASIR -->
+<div class="modal-bg" id="checkoutModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Pelunasan & Kasir</h3>
+    <div id="coSummaryBox" style="background:var(--gold-soft); padding: 12px; border-radius:12px; margin-bottom: 10px; font-size:0.85rem; border:1px solid var(--gold-border);"></div>
+
+    <div id="coTransportWrap" style="display:none;">
+      <label style="font-size:0.8rem; font-weight:600;">Biaya Transport Homecare (Rp)</label>
+      <input type="number" id="coTransport" value="0" oninput="recalcCheckoutTotal()" />
+    </div>
+
+    <label style="font-size:0.8rem; font-weight:600;">Diskon (Rp)</label>
+    <input type="number" id="coDiscount" value="0" oninput="recalcCheckoutTotal()" />
+
+    <label style="font-size:0.8rem; font-weight:600;">Metode Pembayaran</label>
+    <select id="coPayMethod">
+      <option value="Cash">Cash (Tunai)</option>
+      <option value="QRIS">QRIS</option>
+      <option value="Transfer Bank">Transfer Bank</option>
+    </select>
+
+    <div style="background:var(--ready-bg); padding: 12px; border-radius: 12px; margin-bottom: 12px; text-align:right;">
+      <small>Total Akhir Dibayar:</small><br>
+      <strong id="coFinalTotalText" style="font-size:1.35rem; color:var(--emerald);">Rp 0</strong>
+    </div>
+
+    <div style="display: flex; gap:8px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('checkoutModal')">Batal</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="confirmPaidTransaction()">Tandai Lunas & Nota</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: E-NOTA LUXURY & CETAK THERMAL WEB BLUETOOTH -->
+<div class="modal-bg" id="receiptModal">
+  <div class="modal-box" style="max-width:420px;">
+    <h3 style="margin-top:0; text-align:center;" id="receiptModalTitle">E-Nota Digital</h3>
+
+    <!-- AREA KARTU E-NOTA LUXURY (Untuk Gambar PNG & PDF Ukuran Struk) -->
+    <div id="thermalReceiptArea"></div>
+
+    <div id="btConnStatus" class="bt-status-pill">
+      Bluetooth Printer: Siap disambungkan (EPPOS EP5881)
+    </div>
+
+    <div style="display: flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-primary" style="padding:11px; font-size:0.9rem;" onclick="printThermal58mm()">
+        🖨 Cetak Thermal 58mm (Bluetooth Langsung)
+      </button>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <button class="btn btn-gold" onclick="downloadReceiptImage()">🖼 Simpan Gambar</button>
+        <button class="btn btn-outline" onclick="downloadReceiptPDF()">📄 Simpan PDF Struk</button>
+      </div>
+      <button class="btn btn-wa" onclick="sendReceiptToWA()">💬 Kirim E-Nota ke WhatsApp</button>
+      <button class="btn btn-outline" onclick="closeModal('receiptModal')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: KELOLA AKUN COA DINAMIS -->
+<div class="modal-bg" id="coaModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Kelola Kategori Pengeluaran (COA)</h3>
+    <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
+      <input type="text" id="newCoaCode" placeholder="Kode (5-800)" />
+      <input type="text" id="newCoaName" placeholder="Nama Biaya (mis: Beban BPJS / Iklan)" />
+    </div>
+    <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="submitNewCoa()">+ Tambah Akun Biaya</button>
+    <div style="max-height:220px; overflow-y:auto;">
+      <table>
+        <thead><tr><th>Kode</th><th>Nama Akun Beban</th><th>Hapus</th></tr></thead>
+        <tbody id="coaManagerTable"></tbody>
+      </table>
+    </div>
+    <button class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="closeModal('coaModal')">Selesai</button>
+  </div>
+</div>
+
+<!-- MODAL: EDIT TERAPIS -->
+<div class="modal-bg" id="therEditorModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Profil Terapis, Komisi & Libur</h3>
+    <input type="hidden" id="thId" />
+    <label style="font-size:0.8rem; font-weight:600;">Nama Terapis</label>
+    <input type="text" id="thName" placeholder="Nama Terapis" />
+    <label style="font-size:0.8rem; font-weight:600;">Persentase Komisi Per Treatment (%)</label>
+    <input type="number" id="thCommPercent" value="20" placeholder="Contoh: 25 atau 20" />
+    <label style="font-size:0.8rem; font-weight:600;">Hari Libur Mingguan</label>
+    <select id="thDayOff">
+      <option value="-">Tidak Ada / Fleksibel</option>
+      <option value="Senin">Senin</option>
+      <option value="Selasa">Selasa</option>
+      <option value="Rabu">Rabu</option>
+      <option value="Kamis">Kamis</option>
+      <option value="Jumat">Jumat</option>
+      <option value="Sabtu">Sabtu</option>
+      <option value="Minggu">Minggu</option>
+    </select>
+    <select id="thStatus">
+      <option value="Aktif">Aktif</option>
+      <option value="Nonaktif">Nonaktif</option>
+    </select>
+    <div style="display: flex; gap:8px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('therEditorModal')">Batal</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitTherEditor()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT TREATMENT -->
+<div class="modal-bg" id="treatEditorModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Form Menu Treatment</h3>
+    <input type="hidden" id="teId" />
+    <input type="text" id="teCategory" placeholder="Kategori (mis: Body Treatment / Paket)" />
+    <input type="text" id="teName" placeholder="Nama Treatment" />
+    <input type="number" id="teDuration" placeholder="Durasi (Menit)" />
+    <input type="number" id="tePrice" placeholder="Harga (Rp)" />
+    <div style="display: flex; gap:8px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('treatEditorModal')">Batal</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitTreatEditor()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: TAMBAH CABANG BARU -->
+<div class="modal-bg" id="addBranchModal">
+  <div class="modal-box">
+    <h3 style="margin-top:0;">Tambah Cabang Baru</h3>
+    <input type="text" id="nbName" placeholder="Nama Cabang" />
+    <input type="text" id="nbCode" placeholder="Kode Kota (mis: LAMONGAN)" />
+    <input type="text" id="nbAddress" placeholder="Alamat Lengkap" />
+    <input type="text" id="nbPhone" placeholder="No. WhatsApp Reservasi" />
+    <input type="number" id="nbRooms" value="3" placeholder="Jumlah Ruangan" />
+    <label style="font-size:0.8rem; font-weight:600;">Salin Pricelist Awal Dari:</label>
+    <select id="nbCopyFrom">
+      <option value="TBN">Cabang Tuban</option>
+      <option value="BJN">Cabang Bojonegoro</option>
+    </select>
+    <div style="display: flex; gap:8px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('addBranchModal')">Batal</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="submitNewBranch()">Simpan Cabang</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================================================================
+// JEMBATAN KONEKSI GITHUB PAGES <-> GOOGLE APPS SCRIPT (TANPA BLOKIR BT)
+// ======================================================================
+const DEFAULT_GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwM6LtLZYkN-F_rVSOOQ86zF3wUFe6n8y8tAJaaui09C5jXP-ZC9_AWh6Y/exec';
+
+function getGasApiUrl() {
+  return (localStorage.getItem('UMMAH_GAS_API_URL') || DEFAULT_GAS_API_URL).trim();
+}
+
+function toggleApiConfig() {
+  const box = document.getElementById('apiConfigBox');
+  const inp = document.getElementById('gasApiUrlInput');
+  if (box.style.display === 'none') {
+    inp.value = getGasApiUrl();
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+function saveGasApiUrl() {
+  const val = document.getElementById('gasApiUrlInput').value.trim();
+  if (!val || !val.includes('/exec')) {
+    return alert('Masukkan URL lengkap Google Apps Script yang berakhiran /exec');
+  }
+  localStorage.setItem('UMMAH_GAS_API_URL', val);
+  alert('Link server Google Apps Script berhasil disimpan!');
+  document.getElementById('apiConfigBox').style.display = 'none';
+}
+
+// Jika dibuka dari GitHub Pages (bukan di dalam iframe google.script), arahkan google.script.run ke fetch() API
+if (typeof window.google === 'undefined' || !window.google.script || !window.google.script.run) {
+  window.google = window.google || {};
+  window.google.script = {
+    run: new Proxy({}, {
+      get(_, prop) {
+        if (prop === 'withSuccessHandler') {
+          return function(onSuccess) {
+            return createRunner(onSuccess, null);
+          };
+        }
+        if (prop === 'withFailureHandler') {
+          return function(onFailure) {
+            return createRunner(null, onFailure);
+          };
+        }
+        return function(...args) {
+          return callGasBackend(prop, args, null, null);
+        };
+      }
+    })
+  };
+}
+
+function createRunner(onSuccess, onFailure) {
+  return new Proxy({}, {
+    get(_, prop) {
+      if (prop === 'withSuccessHandler') {
+        return fn => createRunner(fn, onFailure);
+      }
+      if (prop === 'withFailureHandler') {
+        return fn => createRunner(onSuccess, fn);
+      }
+      return function(...args) {
+        return callGasBackend(prop, args, onSuccess, onFailure);
+      };
+    }
+  });
+}
+
+function callGasBackend(action, args, onSuccess, onFailure) {
+  const url = getGasApiUrl();
+  fetch(url, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: action, args: args })
+  })
+  .then(r => r.text())
+  .then(txt => {
+    let parsed;
+    try {
+      parsed = JSON.parse(txt);
+    } catch (e) {
+      throw new Error('Server Apps Script belum di-deploy ulang dengan Code.gs terbaru (versi API).');
+    }
+    if (!parsed.ok) {
+      throw new Error(parsed.error || 'Terjadi kesalahan pada server.');
+    }
+    if (onSuccess) onSuccess(parsed.result);
+  })
+  .catch(err => {
+    showLoad(false);
+    if (onFailure) {
+      onFailure(err);
+    } else {
+      alert('Koneksi Server: ' + (err.message || err));
+    }
+  });
+}
+
+let currentUser = null;
+let activeBranchId = null;
+let appData = {
+  branches: [], treatments: [], therapists: [],
+  customers: [], coa: [], transactions: [], expenses: [],
+  roomStates: {}, scheduleBookings: []
+};
+let selectedTreatIds = [];
+let activeCheckoutTarget = null;
+let lastReceiptData = null;
+let showAllTxMode = false;
+
+const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+function showLoad(on) { document.getElementById('loader').style.display = on ? 'flex' : 'none'; }
+function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+
+// Tanggal lokal WIB akurat
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function monthStr() { return todayStr().slice(0, 7); }
+
+function normalizeClientDate(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (slash) {
+    const a = Number(slash[1]), b = Number(slash[2]), y = slash[3];
+    const m = a > 12 ? b : a;
+    const d = a > 12 ? a : b;
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  }
+  return s;
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value;
+  const p = document.getElementById('loginPass').value;
+  if (!u || !p) return;
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(res => {
+      if (!res.success) {
+        showLoad(false);
+        document.getElementById('loginErr').innerText = res.message;
+        return;
+      }
+      currentUser = res.user;
+      document.getElementById('loginView').style.display = 'none';
+      refreshData(() => {
+        if (currentUser.role === 'OWNER') {
+          renderOwnerBranchCards();
+          document.getElementById('branchSelectView').style.display = 'block';
+        } else {
+          enterBranch(currentUser.branchId);
+        }
+      });
+    })
+    .loginUser(u, p);
+}
+
+function logout() {
+  currentUser = null;
+  activeBranchId = null;
+  document.getElementById('mainAppView').style.display = 'none';
+  document.getElementById('branchSelectView').style.display = 'none';
+  document.getElementById('loginView').style.display = 'flex';
+}
+
+function refreshData(cb) {
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(data => {
+      appData = data;
+      showLoad(false);
+      if (cb) cb();
+      else if (activeBranchId) renderCurrentBranchAll();
+    })
+    .getAllAppData();
+}
+
+function renderOwnerBranchCards() {
+  document.getElementById('ownerBranchCards').innerHTML = appData.branches.map(b => `
+    <div class="branch-card-owner" onclick="enterBranch('${b.id}')">
+      <span class="branch-badge">${b.code}</span>
+      <h2>${b.name}</h2>
+      <p>${b.address}</p>
+      <div class="branch-card-footer">
+        <span>Buka Data Cabang</span>
+        <span>→</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function backToBranchSelector() {
+  document.getElementById('mainAppView').style.display = 'none';
+  renderOwnerBranchCards();
+  document.getElementById('branchSelectView').style.display = 'block';
+}
+
+function enterBranch(branchId) {
+  activeBranchId = branchId;
+  document.getElementById('branchSelectView').style.display = 'none';
+  document.getElementById('mainAppView').style.display = 'block';
+
+  const branch = appData.branches.find(b => b.id === branchId);
+  document.getElementById('headerBranchName').innerText = branch ? branch.name : branchId;
+  document.getElementById('headerUserRole').innerText = `${currentUser.name} · ${currentUser.role}`;
+
+  const isTerapis = currentUser.role === 'TERAPIS';
+  document.getElementById('btnSwitchBranch').style.display = currentUser.role === 'OWNER' ? 'inline-block' : 'none';
+  document.getElementById('btnAllBranchSummary').style.display = currentUser.role === 'OWNER' ? 'block' : 'none';
+  document.getElementById('ownerAdminKpiArea').style.display = isTerapis ? 'none' : 'block';
+  document.getElementById('navPlusBtn').style.display = isTerapis ? 'none' : 'block';
+  document.getElementById('btnAddBookingTop').style.display = isTerapis ? 'none' : 'inline-block';
+  document.getElementById('navMasterBtn').style.display = isTerapis ? 'none' : 'flex';
+
+  if (!appData.roomStates[branchId]) {
+    const count = branch ? branch.roomCount : 3;
+    appData.roomStates[branchId] = [];
+    for (let i = 1; i <= count; i++) {
+      appData.roomStates[branchId].push({ id: i, name: 'Room ' + i, status: 'READY', booking: null });
+    }
+  }
+  renderCurrentBranchAll();
+  openPage('dashboard');
+}
+
+function renderCurrentBranchAll() {
+  renderDashboard();
+  renderSchedulePage();
+  renderTransactionsPage(showAllTxMode);
+  renderCommissionPage();
+  renderFinancePage();
+  renderMasterPage();
+}
+
+function openPage(pageId, navBtn) {
+  document.querySelectorAll('.app-page').forEach(p => p.style.display = 'none');
+  document.getElementById('page-' + pageId).style.display = 'block';
+  if (navBtn) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    navBtn.classList.add('active');
+  }
+}
+
+function renderDashboard() {
+  const isTerapis = currentUser.role === 'TERAPIS';
+  const today = todayStr();
+  const month = monthStr();
+
+  const branchTx = appData.transactions.filter(t => t.branchId === activeBranchId);
+  let tOmz = 0, tSvc = 0, mOmz = 0, mSvc = 0;
+  branchTx.forEach(t => {
+    const d = normalizeClientDate(t.date);
+    if (d === today) { tOmz += t.total; tSvc++; }
+    if (d.startsWith(month)) { mOmz += t.total; mSvc++; }
+  });
+  document.getElementById('kpiTodayOmzet').innerText = formatRp(tOmz);
+  document.getElementById('kpiTodayService').innerText = tSvc;
+  document.getElementById('kpiMonthOmzet').innerText = formatRp(mOmz);
+  document.getElementById('kpiMonthService').innerText = mSvc;
+
+  const menus = isTerapis ? [
+    { icon: '🛏', label: 'Ruangan', action: () => openPage('dashboard') },
+    { icon: '📅', label: 'Jadwal Saya', action: () => openPage('jadwal') },
+    { icon: '💰', label: 'Komisi Saya', action: () => openPage('komisi') }
+  ] : [
+    { icon: '✨', label: 'Layanan', action: () => openPage('master') },
+    { icon: '📅', label: 'Jadwal Jam', action: () => openPage('jadwal') },
+    { icon: '👑', label: 'Member', action: () => openPage('master') },
+    { icon: '💆', label: 'Terapis', action: () => openPage('master') },
+    { icon: '🧾', label: 'Kasir SIMRS', action: () => openBookingModal('OCCUPIED', null) },
+    { icon: '🏠', label: 'Homecare', action: () => openBookingModal('OCCUPIED', null, 'HOMECARE') },
+    { icon: '💸', label: 'Pengeluaran', action: () => openPage('keuangan') },
+    { icon: '📈', label: 'Laba Rugi', action: () => openPage('keuangan') },
+    { icon: '💰', label: 'Komisi', action: () => openPage('komisi') },
+    { icon: '📋', label: 'Transaksi', action: () => openPage('transaksi') },
+    { icon: '💾', label: 'Backup JSON', action: () => openPage('master') }
+  ];
+
+  document.getElementById('dashboardMenuGrid').innerHTML = menus.map((m, idx) => `
+    <div class="menu-tile" onclick="menuTileClick(${idx})">
+      <div class="menu-icon">${m.icon}</div>
+      <span>${m.label}</span>
+    </div>
+  `).join('');
+  window._activeMenus = menus;
+
+  // RENDER ROOMS
+  const rooms = appData.roomStates[activeBranchId] || [];
+  document.getElementById('roomGridContainer').innerHTML = rooms.map(r => {
+    const b = r.booking;
+    let body = '<p style="color:var(--muted);">Ruangan bersih & siap menerima tamu.</p>';
+    let foot = '';
+    if (r.status === 'READY' && !isTerapis) {
+      foot = `
+        <button class="btn btn-primary" style="flex:1;" onclick="openBookingModal('OCCUPIED', ${r.id})">► Mulai</button>
+        <button class="btn btn-warning" style="flex:1;" onclick="openBookingModal('BOOKED', ${r.id})">📅 Booking</button>
+      `;
+    } else if (r.status === 'OCCUPIED' && b) {
+      const payBadge = b.isPaid
+        ? `<span class="badge-paid">✓ LUNAS (${b.paidMethod || 'Cash'})</span>`
+        : `<span class="badge-unpaid">⏳ Belum Lunas</span>`;
+      body = `
+        <p><strong>Pasien:</strong> ${b.custName} ${payBadge}</p>
+        <p><strong>Treatment:</strong> ${b.itemsText}</p>
+        <p><strong>Terapis:</strong> ${b.therapist}</p>
+        <p><strong>Jam:</strong> ${b.startTime} - ${b.endTime}</p>
+      `;
+      if (!isTerapis) {
+        if (b.isPaid) {
+          foot = `
+            <button class="btn btn-outline" style="flex:1;" onclick="previewBookingReceipt(${r.id}, 'ROOM')">🖨 Cetak Nota</button>
+            <button class="btn btn-primary" style="flex:1;" onclick="finishPaidRoom(${r.id})">✓ Selesai Treatment</button>
+          `;
+        } else {
+          foot = `
+            <button class="btn btn-outline" onclick="previewBookingReceipt(${r.id}, 'ROOM')">🖨 Nota Tagihan</button>
+            <button class="btn btn-danger" style="flex:1;" onclick="openCheckoutFromRoom(${r.id})">💳 Lunas / Bayar</button>
+            <button class="btn btn-outline" onclick="resetRoom(${r.id})">Batal</button>
+          `;
+        }
+      }
+    } else if (r.status === 'BOOKED' && b) {
+      body = `
+        <p><strong>Booking Jam:</strong> ${b.startTime} - ${b.endTime}</p>
+        <p><strong>Pasien:</strong> ${b.custName}</p>
+        <p><strong>Treatment:</strong> ${b.itemsText}</p>
+        <p><strong>Terapis:</strong> ${b.therapist}</p>
+      `;
+      if (!isTerapis) {
+        foot = `
+          <button class="btn btn-primary" style="flex:1;" onclick="activateBookedRoom(${r.id})">✓ Check-in</button>
+          <button class="btn btn-outline" onclick="previewBookingReceipt(${r.id}, 'ROOM')">🖨 Nota</button>
+          <button class="btn btn-outline" onclick="resetRoom(${r.id})">Hapus</button>
+        `;
+      }
+    } else if (r.status === 'CLEANING') {
+      body = '<p style="color:var(--muted);">Sedang dibersihkan setelah perawatan.</p>';
+      if (!isTerapis) {
+        foot = `<button class="btn btn-primary" style="flex:1;" onclick="resetRoom(${r.id})">✓ Set Ready</button>`;
+      }
+    }
+    return `
+      <div class="room-card ${r.status}">
+        <div class="room-head"><span>${r.name}</span><span>${r.status}</span></div>
+        <div class="room-body">${body}</div>
+        ${foot ? `<div class="room-foot">${foot}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  // RENDER HOMECARE AKTIF DI BERANDA
+  const activeHomecares = (appData.scheduleBookings || []).filter(
+    b => b.branchId === activeBranchId && b.serviceType === 'HOMECARE'
+  );
+  const hcSec = document.getElementById('homecareActiveSection');
+  if (activeHomecares.length > 0) {
+    hcSec.style.display = 'block';
+    document.getElementById('homecareGridContainer').innerHTML = activeHomecares.map(b => {
+      const payBadge = b.isPaid
+        ? `<span class="badge-paid">✓ LUNAS</span>`
+        : `<span class="badge-unpaid">⏳ Belum Lunas</span>`;
+      const foot = !isTerapis ? (
+        b.isPaid
+          ? `<button class="btn btn-outline" style="flex:1;" onclick="previewHomecareById('${b.id}')">🖨 Cetak Nota</button>
+             <button class="btn btn-primary" style="flex:1;" onclick="completeHomecareById('${b.id}')">✓ Selesai Kunjungan</button>`
+          : `<button class="btn btn-outline" onclick="previewHomecareById('${b.id}')">🖨 Nota Tagihan</button>
+             <button class="btn btn-danger" style="flex:1;" onclick="checkoutHomecareById('${b.id}')">💳 Lunas / Bayar</button>
+             <button class="btn btn-outline" onclick="cancelHomecareById('${b.id}')">Batal</button>`
+      ) : '';
+      return `
+        <div class="room-card OCCUPIED">
+          <div class="room-head"><span>🏠 HOMECARE (${b.date})</span><span>${b.startTime}-${b.endTime}</span></div>
+          <div class="room-body">
+            <p><strong>Pasien:</strong> ${b.custName} ${payBadge}</p>
+            ${b.homeAddress ? `<p><strong>Alamat:</strong> ${b.homeAddress}</p>` : ''}
+            <p><strong>Treatment:</strong> ${b.itemsText}</p>
+            <p><strong>Transport:</strong> ${formatRp(b.transport || 0)}</p>
+            <p><strong>Terapis:</strong> ${b.therapist}</p>
+          </div>
+          ${foot ? `<div class="room-foot">${foot}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  } else {
+    hcSec.style.display = 'none';
+  }
+}
+
+function menuTileClick(idx) { window._activeMenus[idx].action(); }
+
+function showAllBranchSummary() {
+  let msg = 'RINGKASAN OMZET SEMUA CABANG (BULAN INI):\n\n';
+  const month = monthStr();
+  appData.branches.forEach(b => {
+    const total = appData.transactions
+      .filter(t => t.branchId === b.id && normalizeClientDate(t.date).startsWith(month))
+      .reduce((s, t) => s + t.total, 0);
+    msg += `${b.name}: ${formatRp(total)}\n`;
+  });
+  alert(msg);
+}
+
+// ======================================================================
+// BOOKING, HOMECARE TRANSPORT & BAYAR DI DEPAN / BELAKANG
+// ======================================================================
+function openBookingModal(mode, roomId, forceServiceType) {
+  selectedTreatIds = [];
+  document.getElementById('bkMode').value = mode;
+  document.getElementById('bkRoomId').value = roomId || '';
+  document.getElementById('bkServiceType').value = forceServiceType || 'OUTLET';
+  document.getElementById('bkDate').value = todayStr();
+  const now = new Date();
+  document.getElementById('bkStartTime').value =
+    String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('bkCustName').value = '';
+  document.getElementById('bkCustPhone').value = '';
+  document.getElementById('bkMemberStatus').value = 'REGULER';
+  document.getElementById('perkFreeTreat').checked = false;
+  document.getElementById('perkFreeAfter').checked = false;
+  document.getElementById('bkTreatSearch').value = '';
+  document.getElementById('bkTransport').value = 0;
+  document.getElementById('bkHomeAddress').value = '';
+  document.getElementById('bkPayTiming').value = mode === 'OCCUPIED' ? 'NOW' : 'LATER';
+
+  const rooms = appData.roomStates[activeBranchId] || [];
+  document.getElementById('bkRoomSelect').innerHTML = rooms.map(r =>
+    `<option value="${r.id}" ${r.id === roomId ? 'selected' : ''}>${r.name} (${r.status})</option>`
+  ).join('');
+
+  populateAvailableTherapists();
+  toggleHomecareField();
+  toggleMemberPerks();
+  renderBookingTreatPicker();
+  renderSelectedTreatChips();
+  openModal('bookingModal');
+}
+
+function setBkTransport(amount) {
+  document.getElementById('bkTransport').value = amount;
+}
+
+function populateAvailableTherapists() {
+  const dateVal = document.getElementById('bkDate').value || todayStr();
+  const parts = dateVal.split('-').map(Number);
+  const dt = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date();
+  const dayName = DAYS_ID[dt.getDay()];
+  const list = appData.therapists.filter(t => t.branchId === activeBranchId && t.status === 'Aktif');
+  document.getElementById('bkTherapistSelect').innerHTML = list.map(t => {
+    const isOff = t.dayOff === dayName;
+    return `<option value="${t.name}" ${isOff ? 'disabled' : ''}>${t.name} (Komisi ${t.commPercent}%) ${isOff ? '- LIBUR' : ''}</option>`;
+  }).join('');
+}
+
+function toggleHomecareField() {
+  const isHome = document.getElementById('bkServiceType').value === 'HOMECARE';
+  document.getElementById('bkRoomSelectWrap').style.display = isHome ? 'none' : 'block';
+  document.getElementById('bkHomecareTransportWrap').style.display = isHome ? 'block' : 'none';
+}
+
+function toggleMemberPerks() {
+  const isMem = document.getElementById('bkMemberStatus').value === 'MEMBER';
+  document.getElementById('memberPerksBox').style.display = isMem ? 'block' : 'none';
+}
+
+function renderBookingTreatPicker() {
+  const kw = document.getElementById('bkTreatSearch').value.toLowerCase();
+  const list = appData.treatments.filter(t =>
+    t.branchId === activeBranchId && t.name.toLowerCase().includes(kw)
+  );
+  document.getElementById('bkTreatPicker').innerHTML = list.map(t => `
+    <div class="treat-option" onclick="addTreatToSelection('${t.id}')">
+      <span>${t.name}</span>
+      <strong>${formatRp(t.price)}</strong>
+    </div>
+  `).join('');
+}
+
+function addTreatToSelection(id) {
+  selectedTreatIds.push(id);
+  renderSelectedTreatChips();
+}
+
+function removeTreatFromSelection(idx) {
+  selectedTreatIds.splice(idx, 1);
+  renderSelectedTreatChips();
+}
+
+function renderSelectedTreatChips() {
+  const wrap = document.getElementById('bkSelectedTreats');
+  if (!selectedTreatIds.length) {
+    wrap.innerHTML = '<small style="color:var(--muted);">Belum ada treatment dipilih.</small>';
+    return;
+  }
+  wrap.innerHTML = selectedTreatIds.map((id, idx) => {
+    const t = appData.treatments.find(x => x.id === id);
+    return `<span class="selected-chip">${t ? t.name : id} <b style="cursor:pointer;" onclick="removeTreatFromSelection(${idx})">×</b></span>`;
+  }).join('');
+}
+
+function calcEndTime(startHHMM, totalMinutes) {
+  const [h, m] = startHHMM.split(':').map(Number);
+  const total = h * 60 + m + (totalMinutes || 30);
+  const eh = Math.floor(total / 60) % 24;
+  const em = total % 60;
+  return String(eh).padStart(2, '0') + ':' + String(em).padStart(2, '0');
+}
+
+function saveBookingOrCheckin() {
+  if (!selectedTreatIds.length) return alert('Pilih minimal 1 treatment!');
+  const mode = document.getElementById('bkMode').value;
+  const serviceType = document.getElementById('bkServiceType').value;
+  const roomId = Number(document.getElementById('bkRoomSelect').value);
+  const date = document.getElementById('bkDate').value;
+  const startTime = document.getElementById('bkStartTime').value;
+  const custName = document.getElementById('bkCustName').value.trim() || 'Tamu Walk-in';
+  const custPhone = document.getElementById('bkCustPhone').value.trim();
+  const memberStatus = document.getElementById('bkMemberStatus').value;
+  const usedFreeTreat = document.getElementById('perkFreeTreat').checked;
+  const usedFreeAfter = document.getElementById('perkFreeAfter').checked;
+  const therapist = document.getElementById('bkTherapistSelect').value;
+  const payTiming = document.getElementById('bkPayTiming').value;
+  const transport = serviceType === 'HOMECARE' ? (Number(document.getElementById('bkTransport').value) || 0) : 0;
+  const homeAddress = serviceType === 'HOMECARE' ? document.getElementById('bkHomeAddress').value.trim() : '';
+
+  const therObj = appData.therapists.find(t => t.branchId === activeBranchId && t.name === therapist);
+  const therCommPercent = therObj ? therObj.commPercent : 20;
+
+  const chosenTreats = selectedTreatIds.map(id => appData.treatments.find(t => t.id === id));
+  const totalDur = chosenTreats.reduce((s, t) => s + t.duration, 0);
+  const subtotal = usedFreeTreat ? 0 : chosenTreats.reduce((s, t) => s + t.price, 0);
+  const endTime = calcEndTime(startTime, totalDur);
+  const itemsText = chosenTreats.map(t => t.name).join(' + ') +
+    (usedFreeAfter ? ' + [FREE After-Treatment]' : '');
+
+  const conflict = appData.scheduleBookings.find(b =>
+    b.branchId === activeBranchId && normalizeClientDate(b.date) === date &&
+    (b.therapist === therapist || (serviceType === 'OUTLET' && b.roomId === roomId)) &&
+    !(endTime <= b.startTime || startTime >= b.endTime)
+  );
+  if (conflict) {
+    return alert(`Jadwal bentrok dengan pasien ${conflict.custName} (${conflict.startTime} - ${conflict.endTime})!`);
+  }
+
+  const roomObj = (appData.roomStates[activeBranchId] || []).find(r => r.id === roomId);
+  const bookingObj = {
+    id: 'BK-' + Date.now(),
+    branchId: activeBranchId,
+    serviceType,
+    roomId: serviceType === 'OUTLET' ? roomId : 0,
+    roomName: serviceType === 'OUTLET' && roomObj ? roomObj.name : 'Homecare',
+    homeAddress,
+    date, startTime, endTime, custName, custPhone, memberStatus,
+    usedFreeTreat, usedFreeAfter, itemsText, therapist,
+    subtotal, transport,
+    commPercent: therCommPercent,
+    isPaid: false
+  };
+
+  appData.scheduleBookings.push(bookingObj);
+
+  if (serviceType === 'OUTLET' && roomObj && date === todayStr()) {
+    roomObj.status = mode;
+    roomObj.booking = bookingObj;
+  }
+
+  closeModal('bookingModal');
+
+  // Jika user memilih "Bayar Sekarang & Langsung Cetak Nota", langsung buka kasir tanpa menutup status ruangan
+  if (payTiming === 'NOW') {
+    showLoad(true);
+    google.script.run
+      .withSuccessHandler(() => {
+        showLoad(false);
+        renderCurrentBranchAll();
+        openCheckoutModal(bookingObj, serviceType === 'OUTLET' ? roomId : null, true);
+      })
+      .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+    return;
+  }
+
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => {
+      showLoad(false);
+      renderCurrentBranchAll();
+    })
+    .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+}
+
+function activateBookedRoom(roomId) {
+  const r = appData.roomStates[activeBranchId].find(x => x.id === roomId);
+  if (!r) return;
+  r.status = 'OCCUPIED';
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => { showLoad(false); renderDashboard(); })
+    .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+}
+
+function finishPaidRoom(roomId) {
+  const r = appData.roomStates[activeBranchId].find(x => x.id === roomId);
+  if (!r) return;
+  if (r.booking) {
+    appData.scheduleBookings = appData.scheduleBookings.filter(x => x.id !== r.booking.id);
+  }
+  r.status = 'CLEANING';
+  r.booking = null;
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => { showLoad(false); renderCurrentBranchAll(); })
+    .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+}
+
+function resetRoom(roomId) {
+  const r = appData.roomStates[activeBranchId].find(x => x.id === roomId);
+  if (!r) return;
+  if (r.booking) {
+    appData.scheduleBookings = appData.scheduleBookings.filter(x => x.id !== r.booking.id);
+  }
+  r.status = 'READY';
+  r.booking = null;
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => { showLoad(false); renderCurrentBranchAll(); })
+    .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+}
+
+// Helper tombol di kartu Homecare Beranda
+function previewHomecareById(bkId) {
+  const b = appData.scheduleBookings.find(x => x.id === bkId);
+  if (b) showBookingPreviewReceipt(b);
+}
+function checkoutHomecareById(bkId) {
+  const b = appData.scheduleBookings.find(x => x.id === bkId);
+  if (b) openCheckoutModal(b, null, true);
+}
+function completeHomecareById(bkId) {
+  appData.scheduleBookings = appData.scheduleBookings.filter(x => x.id !== bkId);
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => { showLoad(false); renderCurrentBranchAll(); })
+    .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+}
+function cancelHomecareById(bkId) {
+  if (!confirm('Batalkan layanan Homecare ini?')) return;
+  completeHomecareById(bkId);
+}
+
+// Pratinjau & Cetak Nota kapan saja (sebelum maupun sesudah lunas)
+function previewBookingReceipt(roomId) {
+  const r = appData.roomStates[activeBranchId].find(x => x.id === roomId);
+  if (!r || !r.booking) return;
+  showBookingPreviewReceipt(r.booking);
+}
+
+function showBookingPreviewReceipt(b) {
+  if (b.paidTx) {
+    showReceiptModal(b.paidTx);
+    return;
+  }
+  const trans = Number(b.transport) || 0;
+  const pseudoTx = {
+    id: b.id.replace('BK-', 'TAG-'),
+    date: normalizeClientDate(b.date),
+    startTime: b.startTime,
+    endTime: b.endTime,
+    branchId: b.branchId,
+    serviceType: b.serviceType,
+    roomName: b.roomName,
+    custName: b.custName,
+    custPhone: b.custPhone || '-',
+    memberStatus: b.memberStatus,
+    itemsText: b.itemsText,
+    therapist: b.therapist,
+    subtotal: b.subtotal,
+    transport: trans,
+    discount: 0,
+    total: b.subtotal + trans,
+    method: 'TAGIHAN (BELUM LUNAS)',
+    isUnpaidPreview: true
+  };
+  showReceiptModal(pseudoTx);
+}
+
+// ======================================================================
+// KASIR PELUNASAN
+// ======================================================================
+function openCheckoutFromRoom(roomId) {
+  const r = appData.roomStates[activeBranchId].find(x => x.id === roomId);
+  if (!r || !r.booking) return;
+  openCheckoutModal(r.booking, roomId, false);
+}
+
+function openCheckoutModal(booking, roomId = null, keepActiveDuringTreatment = false) {
+  activeCheckoutTarget = { booking, roomId, keepActiveDuringTreatment };
+  const therObj = appData.therapists.find(t => t.branchId === activeBranchId && t.name === booking.therapist);
+  const rate = therObj ? therObj.commPercent : (booking.commPercent || 20);
+  booking.commPercent = rate;
+
+  document.getElementById('coSummaryBox').innerHTML = `
+    <strong>${booking.custName}</strong> (${booking.memberStatus})<br>
+    Layanan: ${booking.roomName}<br>
+    Treatment: ${booking.itemsText}<br>
+    Terapis: <strong>${booking.therapist}</strong> (Rate Komisi: ${rate}%)<br>
+    Subtotal Treatment: <strong>${formatRp(booking.subtotal)}</strong>
+  `;
+  document.getElementById('coTransportWrap').style.display = booking.serviceType === 'HOMECARE' ? 'block' : 'none';
+  document.getElementById('coTransport').value = Number(booking.transport) || 0;
+  document.getElementById('coDiscount').value = 0;
+  recalcCheckoutTotal();
+  openModal('checkoutModal');
+}
+
+function recalcCheckoutTotal() {
+  if (!activeCheckoutTarget) return;
+  const b = activeCheckoutTarget.booking;
+  const trans = Number(document.getElementById('coTransport').value) || 0;
+  const disc = Number(document.getElementById('coDiscount').value) || 0;
+  const total = Math.max(0, b.subtotal + trans - disc);
+  document.getElementById('coFinalTotalText').innerText = formatRp(total);
+}
+
+function confirmPaidTransaction() {
+  const b = activeCheckoutTarget.booking;
+  const trans = Number(document.getElementById('coTransport').value) || 0;
+  const disc = Number(document.getElementById('coDiscount').value) || 0;
+  const method = document.getElementById('coPayMethod').value;
+  const total = Math.max(0, b.subtotal + trans - disc);
+
+  const therObj = appData.therapists.find(t => t.branchId === activeBranchId && t.name === b.therapist);
+  const rate = therObj ? therObj.commPercent : (b.commPercent || 20);
+  const comm = Math.round(Math.max(0, b.subtotal - disc) * (rate / 100));
+
+  const freeNotes = [];
+  if (b.usedFreeTreat) freeNotes.push('FREE Treatment');
+  if (b.usedFreeAfter) freeNotes.push('FREE After-Treatment');
+
+  const tx = {
+    id: 'INV-' + String(Date.now()).slice(-6),
+    date: normalizeClientDate(b.date),
+    startTime: b.startTime,
+    endTime: b.endTime,
+    branchId: activeBranchId,
+    serviceType: b.serviceType,
+    roomName: b.roomName,
+    custName: b.custName,
+    custPhone: b.custPhone || '-',
+    memberStatus: b.memberStatus,
+    itemsText: b.itemsText,
+    therapist: b.therapist,
+    commPercent: rate,
+    subtotal: b.subtotal,
+    transport: trans,
+    discount: disc,
+    freeMember: freeNotes.join(', ') || '-',
+    total,
+    method,
+    commission: comm
+  };
+
+  // Tandai booking sudah lunas (tetap pertahankan di room/homecare aktif jika treatment baru mulai)
+  b.isPaid = true;
+  b.paidMethod = method;
+  b.transport = trans;
+  b.paidTx = tx;
+
+  if (activeCheckoutTarget.roomId) {
+    const r = appData.roomStates[activeBranchId].find(x => x.id === activeCheckoutTarget.roomId);
+    if (r) {
+      if (activeCheckoutTarget.keepActiveDuringTreatment) {
+        r.booking = b;
+      } else {
+        r.status = 'CLEANING';
+        r.booking = null;
+        appData.scheduleBookings = appData.scheduleBookings.filter(x => x.id !== b.id);
+      }
+    }
+  } else if (b.serviceType === 'HOMECARE') {
+    const idx = appData.scheduleBookings.findIndex(x => x.id === b.id);
+    if (idx !== -1) appData.scheduleBookings[idx] = b;
+  } else {
+    appData.scheduleBookings = appData.scheduleBookings.filter(x => x.id !== b.id);
+  }
+
+  closeModal('checkoutModal');
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => {
+      appData.transactions.unshift(tx);
+      showLoad(false);
+      renderCurrentBranchAll();
+      showReceiptModal(tx);
+    })
+    .savePaidTransaction(tx, appData.roomStates, appData.scheduleBookings, {
+      phone: b.custPhone,
+      memberStatus: b.memberStatus,
+      usedFreeTreat: b.usedFreeTreat,
+      usedFreeAfter: b.usedFreeAfter
+    });
+}
+
+function showReceiptModal(tx) {
+  lastReceiptData = tx;
+  const branch = appData.branches.find(b => b.id === tx.branchId);
+  document.getElementById('receiptModalTitle').innerText = tx.isUnpaidPreview
+    ? 'Nota Tagihan Sementara'
+    : 'E-Nota Digital';
+
+  const statusBadge = tx.isUnpaidPreview
+    ? `<span class="enota-status-pill enota-status-unpaid">⏳ TAGIHAN — BELUM LUNAS</span>`
+    : `<span class="enota-status-pill enota-status-paid">✓ LUNAS · ${tx.method}</span>`;
+
+  const itemsList = String(tx.itemsText || '').split(' + ').map(item => `
+    <div class="enota-item-row">
+      <span>• ${item}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('thermalReceiptArea').innerHTML = `
+    <div class="enota-luxury-card" id="enotaCaptureBox">
+      <div class="enota-header">
+        <div class="enota-emblem">✦</div>
+        <h4 class="enota-brand">${branch ? branch.name : 'Ummah Spa & Massage'}</h4>
+        <p class="enota-addr">${branch ? branch.address : ''}</p>
+        ${statusBadge}
+      </div>
+
+      <div class="enota-meta">
+        <div><span class="lbl">No. Nota</span><strong>${tx.id}</strong></div>
+        <div style="text-align:right;"><span class="lbl">Tanggal & Jam</span><strong>${tx.date} · ${tx.startTime}</strong></div>
+        <div><span class="lbl">Pasien</span><strong>${tx.custName}</strong></div>
+        <div style="text-align:right;"><span class="lbl">Layanan</span><strong>${tx.roomName || tx.serviceType || 'Outlet'}</strong></div>
+        <div><span class="lbl">Terapis</span><strong>${tx.therapist}</strong></div>
+        <div style="text-align:right;"><span class="lbl">Status Member</span><strong>${tx.memberStatus || 'REGULER'}</strong></div>
+      </div>
+
+      <div class="enota-items">
+        <div class="enota-item-title">Rincian Perawatan</div>
+        ${itemsList}
+      </div>
+
+      <div class="enota-totals">
+        <div class="enota-tot-row"><span>Subtotal Treatment</span><span>${formatRp(tx.subtotal)}</span></div>
+        ${tx.transport ? `<div class="enota-tot-row"><span>Biaya Transport Homecare</span><span>${formatRp(tx.transport)}</span></div>` : ''}
+        ${tx.discount ? `<div class="enota-tot-row" style="color:#9e2a2b;"><span>Diskon / Promo</span><span>-${formatRp(tx.discount)}</span></div>` : ''}
+        <div class="enota-grand-row">
+          <span>TOTAL BAYAR</span>
+          <span>${formatRp(tx.total)}</span>
+        </div>
+      </div>
+
+      <div class="enota-footer">
+        <strong>Terima Kasih Atas Kunjungan Anda</strong>
+        <span>Reservasi WA: ${branch && branch.phone ? branch.phone : '-'}</span>
+      </div>
+    </div>
+  `;
+  openModal('receiptModal');
+}
+
+function sendReceiptToWA() {
+  if (!lastReceiptData) return;
+  const tx = lastReceiptData;
+  const branch = appData.branches.find(b => b.id === tx.branchId);
+  let phone = String(tx.custPhone || '').replace(/[^0-9]/g, '');
+  if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+  const statusStr = tx.isUnpaidPreview ? 'BELUM LUNAS (Tagihan)' : `${tx.method} - LUNAS`;
+  const text =
+    `✦ *E-NOTA ${branch ? branch.name.toUpperCase() : 'UMMAH SPA'}* ✦\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `No Nota : *${tx.id}*\n` +
+    `Tanggal : ${tx.date} (${tx.startTime})\n` +
+    `Layanan : ${tx.roomName || tx.serviceType || 'Outlet'}\n` +
+    `Pasien  : ${tx.custName}\n` +
+    `Terapis : ${tx.therapist}\n` +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `*Detail Treatment:*\n${tx.itemsText}\n` +
+    (tx.transport ? `Transport Homecare: ${formatRp(tx.transport)}\n` : '') +
+    (tx.discount ? `Diskon: -${formatRp(tx.discount)}\n` : '') +
+    `━━━━━━━━━━━━━━━━━━━━\n` +
+    `Total Bayar: *${formatRp(tx.total)}*\n` +
+    `Status: *${statusStr}*\n\n` +
+    `_Terima kasih telah mempercayakan perawatan Anda di Ummah Spa & Massage_ 🌿`;
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
+}
+
+// ======================================================================
+// SIMPAN E-NOTA SEBAGAI GAMBAR PNG & PDF UKURAN STRUK (BUKAN A4!)
+// ======================================================================
+function downloadReceiptImage() {
+  const el = document.getElementById('enotaCaptureBox');
+  if (!el || !lastReceiptData) return;
+  showLoad(true);
+  html2canvas(el, { scale: 3, backgroundColor: '#faf7f2', useCORS: true }).then(canvas => {
+    showLoad(false);
+    const link = document.createElement('a');
+    link.download = `ENota_${lastReceiptData.id}_${lastReceiptData.custName}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }).catch(() => {
+    showLoad(false);
+    alert('Gagal membuat gambar E-Nota.');
+  });
+}
+
+function downloadReceiptPDF() {
+  const el = document.getElementById('enotaCaptureBox');
+  if (!el || !lastReceiptData) return;
+  showLoad(true);
+  // Ukur tinggi elemen aktual agar PDF pas seukuran kartu struk (lebar 85mm), tidak menjadi A4 kosong!
+  const rect = el.getBoundingClientRect();
+  const pdfWidthMm = 85;
+  const pdfHeightMm = Math.max(120, Math.ceil((rect.height / rect.width) * pdfWidthMm) + 6);
+
+  const opt = {
+    margin: 2,
+    filename: `ENota_${lastReceiptData.id}_${lastReceiptData.custName}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 3, backgroundColor: '#faf7f2', useCORS: true },
+    jsPDF: { unit: 'mm', format: [pdfWidthMm, pdfHeightMm], orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(el).save().then(() => showLoad(false)).catch(() => showLoad(false));
+}
+
+// ======================================================================
+// WEB BLUETOOTH LANGSUNG KE PRINTER THERMAL 58MM (EPPOS EP5881)
+// 100% GRATIS, TANPA WATERMARK, TANPA APLIKASI TAMBAHAN
+// ======================================================================
+let btCharacteristic = null;
+let btDevice = null;
+
+function padRight(str, len) {
+  str = String(str || '');
+  return str.length >= len ? str.slice(0, len) : str + ' '.repeat(len - str.length);
+}
+function padLeft(str, len) {
+  str = String(str || '');
+  return str.length >= len ? str.slice(0, len) : ' '.repeat(len - str.length) + str;
+}
+function row32(left, right) {
+  const r = String(right || '');
+  const maxL = Math.max(1, 32 - r.length - 1);
+  const l = String(left || '').slice(0, maxL);
+  return l + ' '.repeat(Math.max(1, 32 - l.length - r.length)) + r;
+}
+function wrap32(text) {
+  const words = String(text || '').split(' ');
+  const lines = [];
+  let line = '';
+  words.forEach(w => {
+    if ((line + (line ? ' ' : '') + w).length <= 32) {
+      line += (line ? ' ' : '') + w;
+    } else {
+      if (line) lines.push(line);
+      line = w.slice(0, 32);
+    }
+  });
+  if (line) lines.push(line);
+  return lines.join('\n');
+}
+
+function buildEscPosBytes(tx) {
+  const branch = appData.branches.find(b => b.id === tx.branchId);
+  const ESC = '\x1B';
+  const GS = '\x1D';
+  const init = ESC + '@';
+  const center = ESC + 'a\x01';
+  const left = ESC + 'a\x00';
+  const boldOn = ESC + 'E\x01';
+  const boldOff = ESC + 'E\x00';
+  const lineSep = '--------------------------------\n';
+
+  let out = init + center + boldOn;
+  out += (branch ? branch.name.toUpperCase() : 'UMMAH SPA & MASSAGE') + '\n';
+  out += boldOff;
+  if (branch && branch.address) {
+    out += wrap32(branch.address) + '\n';
+  }
+  out += lineSep + left;
+  out += row32('No Nota', tx.id) + '\n';
+  out += row32('Tanggal', tx.date + ' ' + tx.startTime) + '\n';
+  out += row32('Layanan', tx.roomName || tx.serviceType || 'Outlet') + '\n';
+  out += row32('Pasien', tx.custName) + '\n';
+  out += row32('Terapis', tx.therapist) + '\n';
+  out += lineSep;
+  out += wrap32(tx.itemsText) + '\n';
+  out += lineSep;
+  out += row32('Subtotal', formatRp(tx.subtotal)) + '\n';
+  if (tx.transport) {
+    out += row32('Transport', formatRp(tx.transport)) + '\n';
+  }
+  if (tx.discount) {
+    out += row32('Diskon', '-' + formatRp(tx.discount)) + '\n';
+  }
+  out += boldOn + row32('TOTAL', formatRp(tx.total)) + '\n' + boldOff;
+  out += row32('Status', tx.isUnpaidPreview ? 'BELUM LUNAS' : (tx.method + ' (LUNAS)')) + '\n';
+  out += lineSep + center;
+  out += 'Terima kasih atas kunjungan Anda\n';
+  if (branch && branch.phone) {
+    out += 'WA: ' + branch.phone + '\n';
+  }
+  out += '\n\n\n';
+
+  const encoder = new TextEncoder();
+  return encoder.encode(out);
+}
+
+async function connectThermalBluetooth() {
+  if (!navigator.bluetooth) {
+    throw new Error('NO_WEB_BT');
+  }
+  if (btDevice && btDevice.gatt && btDevice.gatt.connected && btCharacteristic) {
+    return btCharacteristic;
+  }
+
+  // UUID layanan BLE yang umum dipakai printer thermal 58mm (EPPOS EP5881, RPP02N, MPT-II, dll)
+  const optionalServices = [
+    '000018f0-0000-1000-8000-00805f9b34fb',
+    '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+    'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+    '0000ff00-0000-1000-8000-00805f9b34fb',
+    '0000ffe0-0000-1000-8000-00805f9b34fb'
+  ];
+
+  const device = await navigator.bluetooth.requestDevice({
+    acceptAllDevices: true,
+    optionalServices
+  });
+
+  btDevice = device;
+  const server = await device.gatt.connect();
+  const services = await server.getPrimaryServices();
+
+  for (const service of services) {
+    const chars = await service.getCharacteristics();
+    for (const ch of chars) {
+      if (ch.properties.write || ch.properties.writeWithoutResponse) {
+        btCharacteristic = ch;
+        const statusEl = document.getElementById('btConnStatus');
+        if (statusEl) statusEl.innerText = '✓ Tersambung ke: ' + (device.name || 'Printer Thermal');
+        return ch;
+      }
+    }
+  }
+  throw new Error('Karakteristik tulis printer tidak ditemukan.');
+}
+
+async function printThermal58mm() {
+  if (!lastReceiptData) return;
+  const statusEl = document.getElementById('btConnStatus');
+  try {
+    if (statusEl) statusEl.innerText = 'Menyambungkan Bluetooth ke EPPOS EP5881...';
+    const ch = await connectThermalBluetooth();
+    const data = buildEscPosBytes(lastReceiptData);
+    // Kirim per 20 byte agar stabil di semua modul BLE thermal printer
+    const chunkSize = 20;
+    for (let i = 0; i < data.length; i += chunkSize) {
+      const chunk = data.slice(i, i + chunkSize);
+      if (ch.properties.writeWithoutResponse) {
+        await ch.writeValueWithoutResponse(chunk);
+      } else {
+        await ch.writeValue(chunk);
+      }
+    }
+    if (statusEl) statusEl.innerText = '✓ Struk berhasil dicetak ke ' + (btDevice.name || 'EPPOS EP5881');
+  } catch (err) {
+    if (err && err.message === 'NO_WEB_BT') {
+      alert(
+        'Browser aplikasi (WebView APK) ini memblokir akses Bluetooth langsung.\n\n' +
+        'Agar tombol Cetak Thermal 58mm langsung nyambung ke EPPOS EP5881 secara GRATIS & tanpa watermark:\n' +
+        '1. Buka link web aplikasi ini lewat aplikasi Google Chrome.\n' +
+        '2. Ketuk titik tiga pojok kanan atas Chrome → pilih "Tambahkan ke Layar Utama" (supaya tampil penuh seperti aplikasi tanpa bilah biru).'
+      );
+    } else if (err && err.name === 'NotFoundError') {
+      if (statusEl) statusEl.innerText = 'Pemilihan printer Bluetooth dibatalkan.';
+    } else {
+      if (statusEl) statusEl.innerText = 'Gagal cetak Bluetooth: ' + (err.message || err);
+      alert('Pastikan printer EPPOS EP5881 dalam keadaan menyala & Bluetooth HP aktif.\nDetail: ' + (err.message || err));
+    }
+  }
+}
+
+// ======================================================================
+// JADWAL, TRANSAKSI, KOMISI & KEUANGAN
+// ======================================================================
+function renderSchedulePage() {
+  const fDate = document.getElementById('scheduleDateFilter');
+  if (!fDate.value) fDate.value = todayStr();
+  let list = appData.scheduleBookings.filter(
+    b => b.branchId === activeBranchId && normalizeClientDate(b.date) === fDate.value
+  );
+  if (currentUser.role === 'TERAPIS') {
+    list = list.filter(b => b.therapist.toLowerCase() === currentUser.name.toLowerCase());
+  }
+  list.sort((a, b) => a.startTime.localeCompare(b.startTime));
+  document.getElementById('scheduleTableBody').innerHTML = list.length ? list.map(b => `
+    <tr>
+      <td><strong>${b.startTime}-${b.endTime}</strong></td>
+      <td>${b.custName}</td>
+      <td>${b.roomName}</td>
+      <td>${b.itemsText}</td>
+      <td>${b.therapist}</td>
+      <td>${b.isPaid ? '<span class="badge-paid">LUNAS</span>' : '<span class="badge-unpaid">Belum</span>'}</td>
+      <td>
+        <button class="btn btn-outline" style="padding:4px 8px;" onclick='showBookingPreviewReceipt(${JSON.stringify(b)})'>Nota</button>
+        ${(currentUser.role !== 'TERAPIS' && !b.isPaid) ? `<button class="btn btn-primary" style="padding:4px 8px;" onclick='openCheckoutModal(${JSON.stringify(b)})'>Kasir</button>` : ''}
+      </td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Tidak ada jadwal aktif di tanggal ini.</td></tr>';
+
+  const thList = appData.therapists.filter(t => t.branchId === activeBranchId);
+  document.getElementById('therapistOffTableBody').innerHTML = thList.map(t => `
+    <tr><td>${t.name}</td><td>${t.commPercent}%</td><td><strong>${t.dayOff}</strong></td><td>${t.status}</td></tr>
+  `).join('');
+}
+
+function showAllTransactionsToggle() {
+  showAllTxMode = !showAllTxMode;
+  document.getElementById('btnTxShowAll').innerText = showAllTxMode ? 'Filter Per Tanggal' : 'Tampilkan Semua Tanggal';
+  renderTransactionsPage(showAllTxMode);
+}
+
+function renderTransactionsPage(showAll = false) {
+  const fDate = document.getElementById('txDateFilter');
+  if (!fDate.value) fDate.value = todayStr();
+  const list = appData.transactions.filter(t => {
+    if (t.branchId !== activeBranchId) return false;
+    if (showAll) return true;
+    return normalizeClientDate(t.date) === fDate.value;
+  });
+  document.getElementById('txHistoryBody').innerHTML = list.length ? list.map(t => `
+    <tr>
+      <td>${t.id}</td>
+      <td>${normalizeClientDate(t.date)}<br><small>${t.startTime}</small></td>
+      <td>${t.serviceType || 'OUTLET'}</td>
+      <td>${t.custName}</td>
+      <td>${t.itemsText}${t.transport ? ` <small>(+Transport ${formatRp(t.transport)})</small>` : ''}</td>
+      <td>${t.therapist}</td>
+      <td><strong>${formatRp(t.total)}</strong></td>
+      <td>${t.method}</td>
+      <td><button class="btn btn-outline" style="padding:4px 8px;" onclick='showReceiptModal(${JSON.stringify(t)})'>Nota</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted);">Belum ada transaksi di tanggal ini. Klik "Tampilkan Semua Tanggal" untuk melihat riwayat penuh.</td></tr>';
+}
+
+function renderCommissionPage() {
+  const fMonth = document.getElementById('commMonthFilter');
+  if (!fMonth.value) fMonth.value = monthStr();
+  let list = appData.transactions.filter(
+    t => t.branchId === activeBranchId && normalizeClientDate(t.date).startsWith(fMonth.value)
+  );
+  if (currentUser.role === 'TERAPIS') {
+    list = list.filter(t => t.therapist.toLowerCase() === currentUser.name.toLowerCase());
+  }
+  const map = {};
+  list.forEach(t => {
+    if (!map[t.therapist]) {
+      const therObj = appData.therapists.find(x => x.branchId === activeBranchId && x.name === t.therapist);
+      map[t.therapist] = { rate: therObj ? therObj.commPercent : t.commPercent, count: 0, omz: 0, comm: 0 };
+    }
+    map[t.therapist].count++;
+    map[t.therapist].omz += t.total;
+    map[t.therapist].comm += t.commission;
+  });
+  document.getElementById('commSummaryBody').innerHTML =
+    Object.entries(map).map(([name, d]) => `
+      <tr><td><strong>${name}</strong></td><td>${d.rate}%</td><td>${d.count}</td><td>${formatRp(d.omz)}</td><td><strong style="color:var(--emerald);">${formatRp(d.comm)}</strong></td></tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada data komisi.</td></tr>';
+}
+
+function renderFinancePage() {
+  const expDate = document.getElementById('expDate');
+  if (!expDate.value) expDate.value = todayStr();
+
+  const bebanCoas = appData.coa.filter(c => c.type === 'BEBAN');
+  document.getElementById('expCoaSelect').innerHTML = bebanCoas.map(c =>
+    `<option value="${c.code}|${c.name}">${c.code} - ${c.name}</option>`
+  ).join('');
+
+  document.getElementById('coaManagerTable').innerHTML = bebanCoas.map(c => `
+    <tr>
+      <td><strong>${c.code}</strong></td>
+      <td>${c.name}</td>
+      <td><button class="btn btn-danger" style="padding:3px 8px;" onclick="removeCoa('${c.code}')">×</button></td>
+    </tr>
+  `).join('');
+
+  const plMonth = document.getElementById('plMonthFilter');
+  if (!plMonth.value) plMonth.value = monthStr();
+
+  const txs = appData.transactions.filter(
+    t => t.branchId === activeBranchId && normalizeClientDate(t.date).startsWith(plMonth.value)
+  );
+  const exps = appData.expenses.filter(
+    e => e.branchId === activeBranchId && normalizeClientDate(e.date).startsWith(plMonth.value)
+  );
+
+  const pendJasa = txs.reduce((s, t) => s + (t.total - t.transport), 0);
+  const pendTrans = txs.reduce((s, t) => s + t.transport, 0);
+  const totalPendapatan = pendJasa + pendTrans;
+  const bebanKomisi = txs.reduce((s, t) => s + t.commission, 0);
+
+  const coaTotals = {};
+  bebanCoas.forEach(c => { if (c.code !== '5-100') coaTotals[c.code] = { name: c.name, amount: 0 }; });
+  exps.forEach(e => {
+    if (!coaTotals[e.coaCode]) coaTotals[e.coaCode] = { name: e.coaName, amount: 0 };
+    coaTotals[e.coaCode].amount += e.amount;
+  });
+
+  const bebanOperasionalTotal = exps.reduce((s, e) => s + e.amount, 0);
+  const totalBeban = bebanKomisi + bebanOperasionalTotal;
+  const labaBersih = totalPendapatan - totalBeban;
+
+  const coaRowsHTML = Object.entries(coaTotals).map(([code, obj]) => `
+    <tr><td>${code} ${obj.name}</td><td style="text-align:right;">${formatRp(obj.amount)}</td></tr>
+  `).join('');
+
+  document.getElementById('profitLossContent').innerHTML = `
+    <table>
+      <tr><th colspan="2">PENDAPATAN</th></tr>
+      <tr><td>4-100 Pendapatan Jasa Treatment</td><td style="text-align:right;">${formatRp(pendJasa)}</td></tr>
+      <tr><td>4-300 Pendapatan Transport Homecare</td><td style="text-align:right;">${formatRp(pendTrans)}</td></tr>
+      <tr><td><strong>Total Pendapatan</strong></td><td style="text-align:right;"><strong>${formatRp(totalPendapatan)}</strong></td></tr>
+      <tr><th colspan="2">BEBAN & PENGELUARAN (COA)</th></tr>
+      <tr><td>5-100 Beban Komisi Terapis</td><td style="text-align:right;">${formatRp(bebanKomisi)}</td></tr>
+      ${coaRowsHTML}
+      <tr><td><strong>Total Beban</strong></td><td style="text-align:right;"><strong>${formatRp(totalBeban)}</strong></td></tr>
+      <tr style="background:var(--gold-soft);"><td><strong>LABA / RUGI BERSIH</strong></td><td style="text-align:right;"><strong style="color:var(--emerald); font-size:1.05rem;">${formatRp(labaBersih)}</strong></td></tr>
+    </table>
+  `;
+}
+
+function submitExpense() {
+  const date = document.getElementById('expDate').value;
+  const [coaCode, coaName] = document.getElementById('expCoaSelect').value.split('|');
+  const note = document.getElementById('expNote').value.trim();
+  const amount = Number(document.getElementById('expAmount').value);
+  const method = document.getElementById('expMethod').value;
+  if (!note || !amount) return alert('Isi keterangan dan nominal!');
+
+  const exp = { id: 'EXP-' + Date.now(), date, branchId: activeBranchId, coaCode, coaName, note, amount, method };
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => {
+      appData.expenses.unshift(exp);
+      document.getElementById('expNote').value = '';
+      document.getElementById('expAmount').value = '';
+      showLoad(false);
+      renderFinancePage();
+    })
+    .saveExpense(exp);
+}
+
+function submitNewCoa() {
+  const code = document.getElementById('newCoaCode').value.trim();
+  const name = document.getElementById('newCoaName').value.trim();
+  if (!code || !name) return alert('Isi kode dan nama akun COA!');
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => {
+      document.getElementById('newCoaCode').value = '';
+      document.getElementById('newCoaName').value = '';
+      refreshData();
+    })
+    .addCoaAccount(code, name, 'BEBAN');
+}
+
+function removeCoa(code) {
+  if (!confirm('Hapus akun COA ' + code + '?')) return;
+  showLoad(true);
+  google.script.run.withSuccessHandler(() => refreshData()).deleteCoaAccount(code);
+}
+
+function exportExcelReport() {
+  const plMonth = document.getElementById('plMonthFilter').value || monthStr();
+  const txs = appData.transactions.filter(
+    t => t.branchId === activeBranchId && normalizeClientDate(t.date).startsWith(plMonth)
+  );
+  const exps = appData.expenses.filter(
+    e => e.branchId === activeBranchId && normalizeClientDate(e.date).startsWith(plMonth)
+  );
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txs), 'Pemasukan');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exps), 'Pengeluaran_COA');
+  XLSX.writeFile(wb, `Laporan_Keuangan_UmmahSpa_${activeBranchId}_${plMonth}.xlsx`);
+}
+
+function exportPDFReport() {
+  const el = document.getElementById('profitLossExportArea');
+  html2pdf().from(el).save(`LabaRugi_UmmahSpa_${activeBranchId}.pdf`);
+}
+
+// ======================================================================
+// MASTER DATA
+// ======================================================================
+function renderMasterPage() {
+  document.getElementById('masterTreatBranch').innerText = activeBranchId;
+  const kw = (document.getElementById('masterTreatSearch').value || '').toLowerCase();
+  const treats = appData.treatments.filter(t => t.branchId === activeBranchId && t.name.toLowerCase().includes(kw));
+  document.getElementById('masterTreatList').innerHTML = treats.map(t => `
+    <tr>
+      <td>${t.name}</td><td>${t.duration}m</td><td>${formatRp(t.price)}</td>
+      <td>
+        <button class="btn btn-outline" style="padding:3px 7px;" onclick='openTreatEditor(${JSON.stringify(t)})'>Edit</button>
+        <button class="btn btn-danger" style="padding:3px 7px;" onclick="deleteTreat('${t.id}')">×</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const thers = appData.therapists.filter(t => t.branchId === activeBranchId);
+  document.getElementById('masterTherList').innerHTML = thers.map(t => `
+    <tr>
+      <td><strong>${t.name}</strong></td>
+      <td><strong>${t.commPercent}%</strong></td>
+      <td>${t.dayOff}</td>
+      <td>${t.status}</td>
+      <td>
+        <button class="btn btn-outline" style="padding:3px 7px;" onclick='openTherapistEditor(${JSON.stringify(t)})'>Edit</button>
+        <button class="btn btn-danger" style="padding:3px 7px;" onclick="deleteTher('${t.id}')">×</button>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('masterCustList').innerHTML = appData.customers.map(c => `
+    <tr><td>${c.name}</td><td>${c.phone}</td><td>${c.memberStatus}</td><td>${c.visits}x</td><td>${c.freeTreatUsed} / ${c.freeAfterUsed}</td></tr>
+  `).join('');
+}
+
+function openTreatEditor(t) {
+  document.getElementById('teId').value = t ? t.id : '';
+  document.getElementById('teCategory').value = t ? t.category : 'Body Treatment';
+  document.getElementById('teName').value = t ? t.name : '';
+  document.getElementById('teDuration').value = t ? t.duration : 60;
+  document.getElementById('tePrice').value = t ? t.price : '';
+  openModal('treatEditorModal');
+}
+
+function submitTreatEditor() {
+  const idVal = document.getElementById('teId').value;
+  const item = {
+    id: idVal || 'TR-' + Date.now(),
+    branchId: activeBranchId,
+    category: document.getElementById('teCategory').value,
+    name: document.getElementById('teName').value,
+    duration: Number(document.getElementById('teDuration').value) || 0,
+    price: Number(document.getElementById('tePrice').value) || 0
+  };
+  closeModal('treatEditorModal');
+  showLoad(true);
+  google.script.run.withSuccessHandler(() => refreshData()).saveTreatmentItem(item, Boolean(idVal));
+}
+
+function deleteTreat(id) {
+  if (!confirm('Hapus menu treatment ini?')) return;
+  showLoad(true);
+  google.script.run.withSuccessHandler(() => refreshData()).deleteTreatmentItem(id);
+}
+
+function openTherapistEditor(t) {
+  document.getElementById('thId').value = t ? t.id : '';
+  document.getElementById('thName').value = t ? t.name : '';
+  document.getElementById('thCommPercent').value = t ? t.commPercent : 20;
+  document.getElementById('thDayOff').value = t ? t.dayOff : '-';
+  document.getElementById('thStatus').value = t ? t.status : 'Aktif';
+  openModal('therEditorModal');
+}
+
+function submitTherEditor() {
+  const idVal = document.getElementById('thId').value;
+  const item = {
+    id: idVal || 'TH-' + Date.now(),
+    branchId: activeBranchId,
+    name: document.getElementById('thName').value,
+    commPercent: Number(document.getElementById('thCommPercent').value) || 20,
+    dayOff: document.getElementById('thDayOff').value,
+    status: document.getElementById('thStatus').value
+  };
+  closeModal('therEditorModal');
+  showLoad(true);
+  google.script.run.withSuccessHandler(() => refreshData()).saveTherapistItem(item, Boolean(idVal));
+}
+
+function deleteTher(id) {
+  if (!confirm('Hapus terapis ini?')) return;
+  showLoad(true);
+  google.script.run.withSuccessHandler(() => refreshData()).deleteTherapistItem(id);
+}
+
+function submitNewBranch() {
+  const b = {
+    id: 'BR-' + String(Date.now()).slice(-4),
+    code: document.getElementById('nbCode').value.toUpperCase(),
+    name: document.getElementById('nbName').value,
+    address: document.getElementById('nbAddress').value,
+    phone: document.getElementById('nbPhone').value,
+    roomCount: Number(document.getElementById('nbRooms').value) || 3
+  };
+  const copyFrom = document.getElementById('nbCopyFrom').value;
+  closeModal('addBranchModal');
+  showLoad(true);
+  google.script.run.withSuccessHandler(() => refreshData(() => renderOwnerBranchCards())).addNewBranch(b, copyFrom);
+}
+
+function downloadBackupJSON() {
+  showLoad(true);
+  google.script.run.withSuccessHandler(jsonStr => {
+    showLoad(false);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Backup_UmmahSpa_${todayStr()}.json`;
+    a.click();
+  }).exportFullBackupJSON();
+}
+
+function uploadRestoreJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    showLoad(true);
+    google.script.run.withSuccessHandler(() => {
+      alert('Restore JSON lengkap (Transaksi, Pengeluaran, Pelanggan & Jadwal) berhasil!');
+      refreshData();
+    }).restoreFullBackupJSON(e.target.result);
+  };
+  reader.readAsText(file);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+</script>
+</body>
+</html>
