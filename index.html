@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Ummah Spa & Massage - Luxury Wellness</title>
+<title>Ummah Spa & Massage - Traditional Massage & Muslimah Care</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -403,7 +403,7 @@
   <div class="login-card">
     <div class="login-crest">✦</div>
     <h2 style="margin:0 0 4px; font-size:1.9rem; color:var(--emerald);">Ummah Spa & Massage</h2>
-    <p style="margin:0 0 22px; color:var(--muted); font-size:0.84rem;">Luxury Wellness & Holistic Care</p>
+    <p style="margin:0 0 22px; color:var(--muted); font-size:0.84rem;">Traditional Massage & Muslimah Care</p>
     <input type="text" id="loginUser" placeholder="Username" />
     <input type="password" id="loginPass" placeholder="Password" />
     <button class="btn btn-primary" style="width:100%; padding: 13px; font-size:0.92rem;" onclick="doLogin()">Masuk ke Sistem</button>
@@ -637,6 +637,7 @@
     <h3 style="margin-top:0;">Input Treatment & Jadwal</h3>
     <input type="hidden" id="bkMode" />
     <input type="hidden" id="bkRoomId" />
+    <input type="hidden" id="bkEditId" />
 
     <label style="font-size:0.8rem; font-weight:600;">Tipe Layanan</label>
     <select id="bkServiceType" onchange="toggleHomecareField()">
@@ -1186,11 +1187,13 @@ function renderDashboard() {
         if (b.isPaid) {
           foot = `
             <button class="btn btn-outline" style="flex:1;" onclick="previewBookingReceipt(${r.id}, 'ROOM')">🖨 Cetak Nota</button>
+            <button class="btn btn-warning" onclick="openEditBookingModal('${b.id}')">✏️ Edit</button>
             <button class="btn btn-primary" style="flex:1;" onclick="finishPaidRoom(${r.id})">✓ Selesai Treatment</button>
           `;
         } else {
           foot = `
             <button class="btn btn-outline" onclick="previewBookingReceipt(${r.id}, 'ROOM')">🖨 Nota Tagihan</button>
+            <button class="btn btn-warning" onclick="openEditBookingModal('${b.id}')">✏️ Edit</button>
             <button class="btn btn-danger" style="flex:1;" onclick="openCheckoutFromRoom(${r.id})">💳 Lunas / Bayar</button>
             <button class="btn btn-outline" onclick="resetRoom(${r.id})">Batal</button>
           `;
@@ -1206,6 +1209,7 @@ function renderDashboard() {
       if (!isTerapis) {
         foot = `
           <button class="btn btn-primary" style="flex:1;" onclick="activateBookedRoom(${r.id})">✓ Check-in</button>
+          <button class="btn btn-warning" onclick="openEditBookingModal('${b.id}')">✏️ Edit</button>
           <button class="btn btn-outline" onclick="previewBookingReceipt(${r.id}, 'ROOM')">🖨 Nota</button>
           <button class="btn btn-outline" onclick="resetRoom(${r.id})">Hapus</button>
         `;
@@ -1239,8 +1243,10 @@ function renderDashboard() {
       const foot = !isTerapis ? (
         b.isPaid
           ? `<button class="btn btn-outline" style="flex:1;" onclick="previewHomecareById('${b.id}')">🖨 Cetak Nota</button>
+             <button class="btn btn-warning" onclick="openEditBookingModal('${b.id}')">✏️ Edit</button>
              <button class="btn btn-primary" style="flex:1;" onclick="completeHomecareById('${b.id}')">✓ Selesai Kunjungan</button>`
           : `<button class="btn btn-outline" onclick="previewHomecareById('${b.id}')">🖨 Nota Tagihan</button>
+             <button class="btn btn-warning" onclick="openEditBookingModal('${b.id}')">✏️ Edit</button>
              <button class="btn btn-danger" style="flex:1;" onclick="checkoutHomecareById('${b.id}')">💳 Lunas / Bayar</button>
              <button class="btn btn-outline" onclick="cancelHomecareById('${b.id}')">Batal</button>`
       ) : '';
@@ -1281,6 +1287,7 @@ function showAllBranchSummary() {
 // BOOKING, HOMECARE TRANSPORT & BAYAR DI DEPAN / BELAKANG
 // ======================================================================
 function openBookingModal(mode, roomId, forceServiceType) {
+  document.getElementById('bkEditId').value = '';
   selectedTreatIds = [];
   document.getElementById('bkMode').value = mode;
   document.getElementById('bkRoomId').value = roomId || '';
@@ -1305,6 +1312,47 @@ function openBookingModal(mode, roomId, forceServiceType) {
   ).join('');
 
   populateAvailableTherapists();
+  toggleHomecareField();
+  toggleMemberPerks();
+  renderBookingTreatPicker();
+  renderSelectedTreatChips();
+  openModal('bookingModal');
+}
+
+function openEditBookingModal(bkId) {
+  const b = (appData.scheduleBookings || []).find(x => x.id === bkId);
+  if (!b) return alert('Data reservasi tidak ditemukan.');
+
+  document.getElementById('bkEditId').value = b.id;
+  document.getElementById('bkMode').value = b.roomId && (appData.roomStates[activeBranchId] || []).find(r => r.id === b.roomId && r.booking && r.booking.id === b.id)?.status || 'BOOKED';
+  document.getElementById('bkRoomId').value = b.roomId || '';
+  document.getElementById('bkServiceType').value = b.serviceType || 'OUTLET';
+  document.getElementById('bkDate').value = normalizeClientDate(b.date);
+  document.getElementById('bkStartTime').value = b.startTime || '';
+  document.getElementById('bkCustName').value = b.custName || '';
+  document.getElementById('bkCustPhone').value = b.custPhone || '';
+  document.getElementById('bkMemberStatus').value = b.memberStatus || 'REGULER';
+  document.getElementById('perkFreeTreat').checked = Boolean(b.usedFreeTreat);
+  document.getElementById('perkFreeAfter').checked = Boolean(b.usedFreeAfter);
+  document.getElementById('bkTransport').value = Number(b.transport) || 0;
+  document.getElementById('bkHomeAddress').value = b.homeAddress || '';
+  document.getElementById('bkPayTiming').value = 'LATER';
+
+  selectedTreatIds = [];
+  const rawNames = String(b.itemsText || '').replace(' + [FREE After-Treatment]', '').split(' + ');
+  rawNames.forEach(nm => {
+    const match = appData.treatments.find(t => t.branchId === activeBranchId && t.name === nm.trim());
+    if (match) selectedTreatIds.push(match.id);
+  });
+
+  const rooms = appData.roomStates[activeBranchId] || [];
+  document.getElementById('bkRoomSelect').innerHTML = rooms.map(r =>
+    `<option value="${r.id}" ${r.id === b.roomId ? 'selected' : ''}>${r.name} (${r.status})</option>`
+  ).join('');
+
+  populateAvailableTherapists();
+  document.getElementById('bkTherapistSelect').value = b.therapist;
+
   toggleHomecareField();
   toggleMemberPerks();
   renderBookingTreatPicker();
@@ -1409,7 +1457,9 @@ function saveBookingOrCheckin() {
   const itemsText = chosenTreats.map(t => t.name).join(' + ') +
     (usedFreeAfter ? ' + [FREE After-Treatment]' : '');
 
+  const editId = document.getElementById('bkEditId').value;
   const conflict = appData.scheduleBookings.find(b =>
+    b.id !== editId &&
     b.branchId === activeBranchId && normalizeClientDate(b.date) === date &&
     (b.therapist === therapist || (serviceType === 'OUTLET' && b.roomId === roomId)) &&
     !(endTime <= b.startTime || startTime >= b.endTime)
@@ -1419,8 +1469,11 @@ function saveBookingOrCheckin() {
   }
 
   const roomObj = (appData.roomStates[activeBranchId] || []).find(r => r.id === roomId);
+  const existingIdx = editId ? appData.scheduleBookings.findIndex(x => x.id === editId) : -1;
+  const oldBk = existingIdx !== -1 ? appData.scheduleBookings[existingIdx] : null;
+
   const bookingObj = {
-    id: 'BK-' + Date.now(),
+    id: editId || ('BK-' + Date.now()),
     branchId: activeBranchId,
     serviceType,
     roomId: serviceType === 'OUTLET' ? roomId : 0,
@@ -1430,10 +1483,22 @@ function saveBookingOrCheckin() {
     usedFreeTreat, usedFreeAfter, itemsText, therapist,
     subtotal, transport,
     commPercent: therCommPercent,
-    isPaid: false
+    isPaid: oldBk ? oldBk.isPaid : false,
+    paidMethod: oldBk ? oldBk.paidMethod : '',
+    paidTx: oldBk ? oldBk.paidTx : null
   };
 
-  appData.scheduleBookings.push(bookingObj);
+  if (existingIdx !== -1) {
+    appData.scheduleBookings[existingIdx] = bookingObj;
+    (appData.roomStates[activeBranchId] || []).forEach(r => {
+      if (r.booking && r.booking.id === editId && (serviceType !== 'OUTLET' || r.id !== roomId)) {
+        r.status = 'READY';
+        r.booking = null;
+      }
+    });
+  } else {
+    appData.scheduleBookings.push(bookingObj);
+  }
 
   if (serviceType === 'OUTLET' && roomObj && date === todayStr()) {
     roomObj.status = mode;
@@ -1983,6 +2048,7 @@ function renderSchedulePage() {
       <td>${b.isPaid ? '<span class="badge-paid">LUNAS</span>' : '<span class="badge-unpaid">Belum</span>'}</td>
       <td>
         <button class="btn btn-outline" style="padding:4px 8px;" onclick='showBookingPreviewReceipt(${JSON.stringify(b)})'>Nota</button>
+        ${currentUser.role !== 'TERAPIS' ? `<button class="btn btn-warning" style="padding:4px 8px;" onclick="openEditBookingModal('${b.id}')">Edit</button>` : ''}
         ${(currentUser.role !== 'TERAPIS' && !b.isPaid) ? `<button class="btn btn-primary" style="padding:4px 8px;" onclick='openCheckoutModal(${JSON.stringify(b)})'>Kasir</button>` : ''}
       </td>
     </tr>
