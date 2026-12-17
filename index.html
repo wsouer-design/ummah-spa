@@ -401,7 +401,14 @@
 <!-- 1. HALAMAN LOGIN -->
 <div id="loginView">
   <div class="login-card">
-    <div class="login-crest">✦</div>
+    <div class="login-crest"><svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Lotus">
+      <path d="M32 10c-5 10-7 19-7 27 0 6 3 11 7 15 4-4 7-9 7-15 0-8-2-17-7-27z" fill="currentColor" fill-opacity="0.18"/>
+      <path d="M25 37c-7-4-13-11-15-19 8 1 15 6 19 14" fill="currentColor" fill-opacity="0.12"/>
+      <path d="M39 37c7-4 13-11 15-19-8 1-15 6-19 14" fill="currentColor" fill-opacity="0.12"/>
+      <path d="M21 44c-6 0-12-3-16-8 7-1 13 1 18 5"/>
+      <path d="M43 44c6 0 12-3 16-8-7-1-13 1-18 5"/>
+      <path d="M18 50h28"/>
+    </svg></div>
     <h2 style="margin:0 0 4px; font-size:1.9rem; color:var(--emerald);">Ummah Spa & Massage</h2>
     <p style="margin:0 0 22px; color:var(--muted); font-size:0.84rem;">Traditional Massage & Muslimah Care</p>
     <input type="text" id="loginUser" placeholder="Username" />
@@ -1588,6 +1595,26 @@ function cancelHomecareById(bkId) {
   completeHomecareById(bkId);
 }
 
+function cancelBookingById(bkId) {
+  const b = (appData.scheduleBookings || []).find(x => x.id === bkId);
+  if (!b) return alert('Data booking tidak ditemukan.');
+  if (!confirm(`Hapus / batalkan jadwal pasien ${b.custName} (${normalizeClientDate(b.date)} ${b.startTime})?`)) return;
+
+  appData.scheduleBookings = appData.scheduleBookings.filter(x => x.id !== bkId);
+  const rooms = appData.roomStates[activeBranchId] || [];
+  rooms.forEach(r => {
+    if (r.booking && r.booking.id === bkId) {
+      r.status = 'READY';
+      r.booking = null;
+    }
+  });
+
+  showLoad(true);
+  google.script.run
+    .withSuccessHandler(() => { showLoad(false); renderCurrentBranchAll(); })
+    .saveRoomAndSchedule(appData.roomStates, appData.scheduleBookings);
+}
+
 // Pratinjau & Cetak Nota kapan saja (sebelum maupun sesudah lunas)
 function previewBookingReceipt(roomId) {
   const r = appData.roomStates[activeBranchId].find(x => x.id === roomId);
@@ -1761,7 +1788,13 @@ function showReceiptModal(tx) {
   document.getElementById('thermalReceiptArea').innerHTML = `
     <div class="enota-luxury-card" id="enotaCaptureBox">
       <div class="enota-header">
-        <div class="enota-emblem">✦</div>
+        <div class="enota-emblem"><svg viewBox="0 0 64 64" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Logo Lotus">
+      <path d="M32 10c-5 10-7 19-7 27 0 6 3 11 7 15 4-4 7-9 7-15 0-8-2-17-7-27z" fill="currentColor" fill-opacity="0.22"/>
+      <path d="M25 37c-7-4-13-11-15-19 8 1 15 6 19 14"/>
+      <path d="M39 37c7-4 13-11 15-19-8 1-15 6-19 14"/>
+      <path d="M21 44c-6 0-12-3-16-8 7-1 13 1 18 5"/>
+      <path d="M43 44c6 0 12-3 16-8-7-1-13 1-18 5"/>
+    </svg></div>
         <h4 class="enota-brand">${branch ? branch.name : 'Ummah Spa & Massage'}</h4>
         <p class="enota-addr">${branch ? branch.address : ''}</p>
         ${statusBadge}
@@ -2050,6 +2083,7 @@ function renderSchedulePage() {
         <button class="btn btn-outline" style="padding:4px 8px;" onclick='showBookingPreviewReceipt(${JSON.stringify(b)})'>Nota</button>
         ${currentUser.role !== 'TERAPIS' ? `<button class="btn btn-warning" style="padding:4px 8px;" onclick="openEditBookingModal('${b.id}')">Edit</button>` : ''}
         ${(currentUser.role !== 'TERAPIS' && !b.isPaid) ? `<button class="btn btn-primary" style="padding:4px 8px;" onclick='openCheckoutModal(${JSON.stringify(b)})'>Kasir</button>` : ''}
+        ${currentUser.role !== 'TERAPIS' ? `<button class="btn btn-danger" style="padding:4px 8px;" onclick="cancelBookingById('${b.id}')">Hapus</button>` : ''}
       </td>
     </tr>
   `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Tidak ada jadwal aktif di tanggal ini.</td></tr>';
