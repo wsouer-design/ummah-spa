@@ -543,7 +543,10 @@
       <div class="panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <h3 style="margin:0;">Riwayat Transaksi Lunas</h3>
-          <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="showAllTransactionsToggle()" id="btnTxShowAll">Tampilkan Semua Tanggal</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="exportIncomeExcel()" title="Unduh Excel Pemasukan">Excel</button>
+            <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="showAllTransactionsToggle()" id="btnTxShowAll">Tampilkan Semua Tanggal</button>
+          </div>
         </div>
         <input type="date" id="txDateFilter" onchange="renderTransactionsPage(false)" />
         <div style="overflow-x:auto;">
@@ -567,12 +570,12 @@
       </div>
     </div>
 
-    <!-- KEUANGAN: PENGELUARAN COA & LABA RUGI -->
-    <div id="page-keuangan" class="app-page" style="display:none;">
+    <!-- PENGELUARAN (HALAMAN TERSENDIRI) -->
+    <div id="page-pengeluaran" class="app-page" style="display:none;">
       <div class="panel">
         <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">Catat Pengeluaran (COA)</h3>
-          <button class="btn btn-gold" style="padding:6px 10px; font-size:0.78rem;" onclick="openModal('coaModal')">+ Kelola Akun COA</button>
+          <h3 style="margin:0;">Catat Pengeluaran</h3>
+          <button class="btn btn-gold" style="padding:6px 10px; font-size:0.78rem;" onclick="openModal('coaModal')">+ Kelola Kategori</button>
         </div>
         <input type="date" id="expDate" />
         <select id="expCoaSelect"></select>
@@ -586,16 +589,39 @@
         <button class="btn btn-primary" style="width:100%;" onclick="submitExpense()">Simpan Pengeluaran</button>
       </div>
 
-      <div class="panel" id="profitLossExportArea">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">Riwayat Pengeluaran</h3>
+          <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="showAllExpensesToggle()" id="btnExpShowAll">Tampilkan Semua Tanggal</button>
+        </div>
+        <input type="date" id="expDateFilter" onchange="renderExpensesPage(false)" />
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Bayar</th><th style="text-align:right;">Nominal</th></tr></thead>
+            <tbody id="expHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- KEUANGAN: MURNI LAPORAN LABA RUGI -->
+    <div id="page-keuangan" class="app-page" style="display:none;">
+      <div class="panel">
         <div style="display: flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0;">Laporan Laba Rugi & COA</h3>
+          <h3 style="margin:0;">Laporan Laba Rugi</h3>
           <div style="display: flex; gap:6px;">
             <button class="btn btn-outline" onclick="exportExcelReport()">Excel</button>
             <button class="btn btn-gold" onclick="exportPDFReport()">PDF</button>
           </div>
         </div>
         <input type="month" id="plMonthFilter" onchange="renderFinancePage()" />
-        <div id="profitLossContent"></div>
+        <div id="profitLossExportArea">
+          <div id="profitLossPdfHeader" style="display:none; background:#1b3b36; color:#ffffff; padding:14px 16px; border-radius:10px; margin-bottom:12px; border-bottom:3px solid #c5a059;">
+            <div style="font-size:1.15rem; font-weight:700; color:#f7eedc;" id="plPdfBranchName">Ummah Spa & Massage</div>
+            <div style="font-size:0.82rem; color:#cbd5d1;" id="plPdfPeriodText">Laporan Laba Rugi</div>
+          </div>
+          <div id="profitLossContent"></div>
+        </div>
       </div>
     </div>
 
@@ -803,7 +829,7 @@
 <!-- MODAL: KELOLA AKUN COA DINAMIS -->
 <div class="modal-bg" id="coaModal">
   <div class="modal-box">
-    <h3 style="margin-top:0;">Kelola Kategori Pengeluaran (COA)</h3>
+    <h3 style="margin-top:0;">Kelola Kategori Pengeluaran</h3>
     <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
       <input type="text" id="newCoaCode" placeholder="Kode (5-800)" />
       <input type="text" id="newCoaName" placeholder="Nama Biaya (mis: Beban BPJS / Iklan)" />
@@ -1000,6 +1026,7 @@ let selectedTreatIds = [];
 let activeCheckoutTarget = null;
 let lastReceiptData = null;
 let showAllTxMode = false;
+let showAllExpMode = false;
 
 const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -1128,6 +1155,7 @@ function renderCurrentBranchAll() {
   renderDashboard();
   renderSchedulePage();
   renderTransactionsPage(showAllTxMode);
+  renderExpensesPage(showAllExpMode);
   renderCommissionPage();
   renderFinancePage();
   renderMasterPage();
@@ -1170,7 +1198,7 @@ function renderDashboard() {
     { icon: '💆', label: 'Terapis', action: () => openPage('master') },
     { icon: '🧾', label: 'Kasir SIMRS', action: () => openBookingModal('OCCUPIED', null) },
     { icon: '🏠', label: 'Homecare', action: () => openBookingModal('OCCUPIED', null, 'HOMECARE') },
-    { icon: '💸', label: 'Pengeluaran', action: () => openPage('keuangan') },
+    { icon: '💸', label: 'Pengeluaran', action: () => openPage('pengeluaran') },
     { icon: '📈', label: 'Laba Rugi', action: () => openPage('keuangan') },
     { icon: '💰', label: 'Komisi', action: () => openPage('komisi') },
     { icon: '📋', label: 'Transaksi', action: () => openPage('transaksi') },
@@ -2178,7 +2206,7 @@ function renderFinancePage() {
 
   const bebanCoas = appData.coa.filter(c => c.type === 'BEBAN');
   document.getElementById('expCoaSelect').innerHTML = bebanCoas.map(c =>
-    `<option value="${c.code}|${c.name}">${c.code} - ${c.name}</option>`
+    `<option value="${c.code}|${c.name}">${c.name}</option>`
   ).join('');
 
   document.getElementById('coaManagerTable').innerHTML = bebanCoas.map(c => `
@@ -2250,6 +2278,7 @@ function submitExpense() {
       document.getElementById('expNote').value = '';
       document.getElementById('expAmount').value = '';
       showLoad(false);
+      renderExpensesPage(showAllExpMode);
       renderFinancePage();
     })
     .saveExpense(exp);
@@ -2275,23 +2304,173 @@ function removeCoa(code) {
   google.script.run.withSuccessHandler(() => refreshData()).deleteCoaAccount(code);
 }
 
+
+function showAllExpensesToggle() {
+  showAllExpMode = !showAllExpMode;
+  document.getElementById('btnExpShowAll').innerText = showAllExpMode ? 'Filter Per Tanggal' : 'Tampilkan Semua Tanggal';
+  renderExpensesPage(showAllExpMode);
+}
+
+function renderExpensesPage(showAll = false) {
+  const fDate = document.getElementById('expDateFilter');
+  if (!fDate) return;
+  if (!fDate.value) fDate.value = todayStr();
+  const list = appData.expenses.filter(e => {
+    if (e.branchId !== activeBranchId) return false;
+    if (showAll) return true;
+    return normalizeClientDate(e.date) === fDate.value;
+  });
+  document.getElementById('expHistoryBody').innerHTML = list.length ? list.map(e => `
+    <tr>
+      <td>${normalizeClientDate(e.date)}</td>
+      <td>${e.coaName}</td>
+      <td>${e.note}</td>
+      <td>${e.method || 'Cash'}</td>
+      <td style="text-align:right;"><strong>${formatRp(e.amount)}</strong></td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Belum ada pengeluaran di tanggal ini. Klik "Tampilkan Semua Tanggal" untuk melihat riwayat penuh.</td></tr>';
+}
+
+function exportIncomeExcel() {
+  const fDate = document.getElementById('txDateFilter').value;
+  const list = appData.transactions.filter(t => {
+    if (t.branchId !== activeBranchId) return false;
+    if (showAllTxMode) return true;
+    return normalizeClientDate(t.date) === fDate;
+  });
+  const rows = list.map((t, idx) => ({
+    'No': idx + 1,
+    'No. Nota': t.id,
+    'Tanggal': normalizeClientDate(t.date),
+    'Jam': t.startTime || '',
+    'Tipe Layanan': t.serviceType || 'OUTLET',
+    'Ruangan': t.roomName || '',
+    'Nama Pasien': t.custName || '',
+    'Treatment': t.itemsText || '',
+    'Terapis': t.therapist || '',
+    'Subtotal (Rp)': Number(t.subtotal) || 0,
+    'Transport (Rp)': Number(t.transport) || 0,
+    'Diskon (Rp)': Number(t.discount) || 0,
+    'Total Bayar (Rp)': Number(t.total) || 0,
+    'Metode Bayar': t.method || 'Cash'
+  }));
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'Data Pemasukan');
+  const label = showAllTxMode ? 'Semua' : fDate;
+  XLSX.writeFile(wb, `Data_Pemasukan_UmmahSpa_${activeBranchId}_${label}.xlsx`);
+}
+
 function exportExcelReport() {
   const plMonth = document.getElementById('plMonthFilter').value || monthStr();
+  const branch = appData.branches.find(b => b.id === activeBranchId);
+  const branchName = branch ? branch.name : activeBranchId;
+
   const txs = appData.transactions.filter(
     t => t.branchId === activeBranchId && normalizeClientDate(t.date).startsWith(plMonth)
   );
   const exps = appData.expenses.filter(
     e => e.branchId === activeBranchId && normalizeClientDate(e.date).startsWith(plMonth)
   );
+
+  // Hitung Laba Rugi (TANPA kode angka COA)
+  const pendJasa = txs.reduce((s, t) => s + ((Number(t.total) || 0) - (Number(t.transport) || 0)), 0);
+  const pendTrans = txs.reduce((s, t) => s + (Number(t.transport) || 0), 0);
+  const totalPendapatan = pendJasa + pendTrans;
+  const bebanKomisi = txs.reduce((s, t) => s + (Number(t.commission) || 0), 0);
+
+  const bebanCoas = appData.coa.filter(c => c.type === 'BEBAN');
+  const coaTotals = {};
+  bebanCoas.forEach(c => { if (c.code !== '5-100') coaTotals[c.code] = { name: c.name, amount: 0 }; });
+  exps.forEach(e => {
+    if (!coaTotals[e.coaCode]) coaTotals[e.coaCode] = { name: e.coaName, amount: 0 };
+    coaTotals[e.coaCode].amount += (Number(e.amount) || 0);
+  });
+  const bebanOperasionalTotal = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const totalBeban = bebanKomisi + bebanOperasionalTotal;
+  const labaBersih = totalPendapatan - totalBeban;
+
+  // Sheet 1: Laporan Laba Rugi (Tanpa kode COA)
+  const plRows = [
+    [`LAPORAN LABA RUGI — ${branchName.toUpperCase()}`, ''],
+    [`Periode: ${plMonth}`, ''],
+    ['', ''],
+    ['Keterangan Akun', 'Jumlah (Rp)'],
+    ['PENDAPATAN', ''],
+    ['Pendapatan Jasa Treatment', pendJasa],
+    ['Pendapatan Transport Homecare', pendTrans],
+    ['Total Pendapatan', totalPendapatan],
+    ['', ''],
+    ['BEBAN & PENGELUARAN', ''],
+    ['Beban Komisi Terapis', bebanKomisi],
+    ...Object.values(coaTotals).map(obj => [obj.name, obj.amount]),
+    ['Total Beban & Pengeluaran', totalBeban],
+    ['', ''],
+    ['LABA / (RUGI) BERSIH', labaBersih]
+  ];
+  const wsPL = XLSX.utils.aoa_to_sheet(plRows);
+  wsPL['!cols'] = [{ wch: 42 }, { wch: 18 }];
+
+  // Sheet 2: Data Pengeluaran (Tanpa kode COA)
+  const expRows = exps.map((e, idx) => ({
+    'No': idx + 1,
+    'Tanggal': normalizeClientDate(e.date),
+    'Kategori Pengeluaran': e.coaName || '',
+    'Uraian / Keterangan': e.note || '',
+    'Metode Bayar': e.method || 'Cash',
+    'Nominal (Rp)': Number(e.amount) || 0
+  }));
+  const wsExp = XLSX.utils.json_to_sheet(expRows.length ? expRows : [{ 'No': '', 'Tanggal': '', 'Kategori Pengeluaran': 'Tidak ada pengeluaran', 'Uraian / Keterangan': '', 'Metode Bayar': '', 'Nominal (Rp)': 0 }]);
+  wsExp['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 32 }, { wch: 36 }, { wch: 14 }, { wch: 16 }];
+
+  // Sheet 3: Data Pemasukan (Lengkap Cash, QRIS, Transfer Bank)
+  const incRows = txs.map((t, idx) => ({
+    'No': idx + 1,
+    'No. Nota': t.id || '',
+    'Tanggal': normalizeClientDate(t.date),
+    'Jam': t.startTime || '',
+    'Tipe Layanan': t.serviceType || 'OUTLET',
+    'Ruangan': t.roomName || '',
+    'Nama Pasien': t.custName || '',
+    'Treatment': t.itemsText || '',
+    'Terapis': t.therapist || '',
+    'Subtotal (Rp)': Number(t.subtotal) || 0,
+    'Transport (Rp)': Number(t.transport) || 0,
+    'Diskon (Rp)': Number(t.discount) || 0,
+    'Total Bayar (Rp)': Number(t.total) || 0,
+    'Metode Bayar': t.method || 'Cash'
+  }));
+  const wsInc = XLSX.utils.json_to_sheet(incRows.length ? incRows : [{ 'No': '', 'No. Nota': '', 'Tanggal': '', 'Nama Pasien': 'Tidak ada pemasukan', 'Total Bayar (Rp)': 0 }]);
+  wsInc['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 12 }, { wch: 8 }, { wch: 14 }, { wch: 12 }, { wch: 18 }, { wch: 36 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 15 }, { wch: 15 }];
+
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txs), 'Pemasukan');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exps), 'Pengeluaran_COA');
+  XLSX.utils.book_append_sheet(wb, wsPL, 'Laporan Laba Rugi');
+  XLSX.utils.book_append_sheet(wb, wsExp, 'Data Pengeluaran');
+  XLSX.utils.book_append_sheet(wb, wsInc, 'Data Pemasukan');
   XLSX.writeFile(wb, `Laporan_Keuangan_UmmahSpa_${activeBranchId}_${plMonth}.xlsx`);
 }
 
 function exportPDFReport() {
+  const plMonth = document.getElementById('plMonthFilter').value || monthStr();
+  const branch = appData.branches.find(b => b.id === activeBranchId);
+  const hdr = document.getElementById('profitLossPdfHeader');
+  document.getElementById('plPdfBranchName').innerText = branch ? branch.name : 'Ummah Spa & Massage';
+  document.getElementById('plPdfPeriodText').innerText = `Laporan Laba Rugi · Periode: ${plMonth}`;
+
+  hdr.style.display = 'block';
   const el = document.getElementById('profitLossExportArea');
-  html2pdf().from(el).save(`LabaRugi_UmmahSpa_${activeBranchId}.pdf`);
+  const opt = {
+    margin: 10,
+    filename: `Laporan_Laba_Rugi_UmmahSpa_${activeBranchId}_${plMonth}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(el).save().then(() => {
+    hdr.style.display = 'none';
+  }).catch(() => {
+    hdr.style.display = 'none';
+  });
 }
 
 // ======================================================================
