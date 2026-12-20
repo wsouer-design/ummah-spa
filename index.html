@@ -114,7 +114,7 @@
 
   /* MENU GRID IKON */
   .menu-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; margin-bottom: 22px; }
-  @media (max-width: 768px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 768px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
   .menu-tile {
     background: var(--surface); border-radius: 16px; padding: 14px 6px; text-align: center;
     border: 1px solid #ede5d5; box-shadow: 0 3px 10px rgba(27,59,54,0.03);
@@ -499,7 +499,6 @@
 
       <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <h3 style="margin:0; font-size:1.3rem; color:var(--emerald);">Monitor Ruangan (SIMRS)</h3>
-        <button class="btn btn-outline" style="padding:6px 11px; font-size:0.78rem;" onclick="openPage('jadwal')">📅 Jadwal Slot Jam</button>
       </div>
       <div class="room-grid" id="roomGridContainer"></div>
 
@@ -625,43 +624,57 @@
       </div>
     </div>
 
-    <!-- PENGATURAN MASTER DATA -->
-    <div id="page-master" class="app-page" style="display:none;">
+    <!-- HALAMAN LAYANAN (MENU TREATMENT) -->
+    <div id="page-layanan" class="app-page" style="display:none;">
       <div class="panel">
-        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 style="margin:0;">Terapis, Rate Komisi & Libur</h3>
-          <button class="btn btn-primary" onclick="openTherapistEditor(null)">+ Tambah Terapis</button>
-        </div>
-        <table>
-          <thead><tr><th>Nama</th><th>Komisi</th><th>Libur</th><th>Status</th><th>Aksi</th></tr></thead>
-          <tbody id="masterTherList"></tbody>
-        </table>
-      </div>
-
-      <div class="panel">
-        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
           <h3 style="margin:0;">Daftar Menu Treatment (<span id="masterTreatBranch"></span>)</h3>
           <button class="btn btn-primary" onclick="openTreatEditor(null)">+ Tambah Menu</button>
         </div>
         <input type="text" id="masterTreatSearch" placeholder="Quick search nama treatment..." oninput="renderMasterPage()" />
-        <div style="max-height:320px; overflow-y:auto;">
+        <div style="overflow-x:auto; max-height:460px; overflow-y:auto;">
           <table>
             <thead><tr><th>Treatment</th><th>Durasi</th><th>Harga</th><th>Aksi</th></tr></thead>
             <tbody id="masterTreatList"></tbody>
           </table>
         </div>
       </div>
+    </div>
 
+    <!-- HALAMAN MEMBER (DATABASE PELANGGAN) -->
+    <div id="page-member" class="app-page" style="display:none;">
       <div class="panel">
         <h3>Database Pelanggan & Member</h3>
-        <table>
-          <thead><tr><th>Nama</th><th>WhatsApp</th><th>Status</th><th>Kunjungan</th><th>Free Treat / After</th></tr></thead>
-          <tbody id="masterCustList"></tbody>
-        </table>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Nama</th><th>WhatsApp</th><th>Status</th><th>Kunjungan</th><th>Free Treat / After</th></tr></thead>
+            <tbody id="masterCustList"></tbody>
+          </table>
+        </div>
       </div>
+    </div>
 
+    <!-- HALAMAN TERAPIS -->
+    <div id="page-terapis" class="app-page" style="display:none;">
+      <div class="panel">
+        <div style="display: flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Terapis, Rate Komisi & Libur</h3>
+          <button class="btn btn-primary" onclick="openTherapistEditor(null)">+ Tambah Terapis</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Nama</th><th>Komisi</th><th>Libur</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="masterTherList"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENGATURAN: KHUSUS BACKUP & RESTORE JSON -->
+    <div id="page-master" class="app-page" style="display:none;">
       <div class="panel">
         <h3>Backup & Restore Database (JSON)</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">Simpan cadangan seluruh data cabang (transaksi, pengeluaran, jadwal, terapis, layanan & member) secara berkala.</p>
         <div style="display: flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-primary" onclick="downloadBackupJSON()">Download Backup JSON</button>
           <label class="btn btn-outline" style="cursor:pointer;">
@@ -1192,17 +1205,12 @@ function renderDashboard() {
     { icon: '📅', label: 'Jadwal Saya', action: () => openPage('jadwal') },
     { icon: '💰', label: 'Komisi Saya', action: () => openPage('komisi') }
   ] : [
-    { icon: '✨', label: 'Layanan', action: () => openPage('master') },
+    { icon: '✨', label: 'Layanan', action: () => openPage('layanan') },
     { icon: '📅', label: 'Jadwal Jam', action: () => openPage('jadwal') },
-    { icon: '👑', label: 'Member', action: () => openPage('master') },
-    { icon: '💆', label: 'Terapis', action: () => openPage('master') },
-    { icon: '🧾', label: 'Kasir SIMRS', action: () => openBookingModal('OCCUPIED', null) },
-    { icon: '🏠', label: 'Homecare', action: () => openBookingModal('OCCUPIED', null, 'HOMECARE') },
+    { icon: '👑', label: 'Member', action: () => openPage('member') },
+    { icon: '💆', label: 'Terapis', action: () => openPage('terapis') },
     { icon: '💸', label: 'Pengeluaran', action: () => openPage('pengeluaran') },
-    { icon: '📈', label: 'Laba Rugi', action: () => openPage('keuangan') },
-    { icon: '💰', label: 'Komisi', action: () => openPage('komisi') },
-    { icon: '📋', label: 'Transaksi', action: () => openPage('transaksi') },
-    { icon: '💾', label: 'Backup JSON', action: () => openPage('master') }
+    { icon: '💰', label: 'Komisi', action: () => openPage('komisi') }
   ];
 
   document.getElementById('dashboardMenuGrid').innerHTML = menus.map((m, idx) => `
